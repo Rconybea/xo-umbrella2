@@ -12,14 +12,13 @@
 #include <xo/indentlog2/print/TempFlatSink.hpp>
 #include <xo/ppsink/PpStyle.hpp>
 #include <catch2/catch.hpp>
-#include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <system_error>
 
 namespace xo {
     namespace ut {
@@ -173,12 +172,20 @@ namespace xo {
                 json.number(x);
 
                 std::string_view s = out.output();
-                double y = 0.0;
-                auto [p, ec] = std::from_chars(s.data(), s.data() + s.size(), y);
+
+                /* strtod, not std::from_chars: libc++ implements only the
+                 * integral half of P0067, so a double argument resolves to
+                 * the deleted bool overload (clang 18 / darwin).  strtod is
+                 * correctly rounded on both hosts, so the round trip is
+                 * still exact.  Its errno is not checked -- strtod reports
+                 * ERANGE for a subnormal result, which -7.25e-310 is.
+                 */
+                const std::string z(s);
+                char * end = nullptr;
+                const double y = std::strtod(z.c_str(), &end);
 
                 INFO(s);
-                REQUIRE(ec == std::errc());
-                REQUIRE(p == s.data() + s.size());
+                REQUIRE(end == z.c_str() + z.size());
                 REQUIRE(y == x);
             }
         }
