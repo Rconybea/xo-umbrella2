@@ -167,6 +167,19 @@ def under(path, d):
 def parse_dump(text, source_dir):
     """{qualified name: (abs file, line)} for record / enum definitions under source_dir"""
     found = {}
+    # clang echoes each path as it was spelled on the command line, while
+    # source_dir (and repo_root, for the relpath later) has been through
+    # realpath.  Resolve clang's too, or a source tree reached through a
+    # symlink matches nothing: on darwin tempfile.mkdtemp() hands out
+    # /var/folders/.., whose realpath is /private/var/folders/..
+    real_cache = {}
+
+    def real_of(path):
+        real = real_cache.get(path)
+        if real is None:
+            real = real_cache[path] = os.path.normpath(os.path.realpath(path))
+        return real
+
     qual_of = {}        # decl address -> qualified name, for "parent 0x.."
     stack = []          # (depth, name, is_function)
     base = []           # qualifier from the "Dumping" header
@@ -245,9 +258,11 @@ def parse_dump(text, source_dir):
 
                 line_no = cur_line
 
-                if (cur_file and line_no and ANON not in qual
-                        and os.path.normpath(cur_file).startswith(source_dir + os.sep)):
-                    found.setdefault(qual, (os.path.normpath(cur_file), line_no))
+                if cur_file and line_no and ANON not in qual:
+                    real_file = real_of(cur_file)
+
+                    if real_file.startswith(source_dir + os.sep):
+                        found.setdefault(qual, (real_file, line_no))
 
         if name:
             stack.append((depth, name, False))
