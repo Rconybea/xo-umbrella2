@@ -833,6 +833,24 @@ namespace xo {
 
             provide_bool_printer(this);
 
+            /* the builtin integer types, not the <cstdint> typedefs: which
+             * builtin each typedef names is platform-specific, and the
+             * typedefs alone leave one of them unreflected.  int64_t is
+             * 'long' on linux/libstdc++ but 'long long' on darwin, so a
+             * 'long' member printed as '"_error_": "type not reflected:
+             * long"' there.  provide_printer keeps the first registration
+             * for an id, so the overlap between these and the typedefs
+             * below is harmless on either host.
+             */
+            provide_integer_printer<short>(this);
+            provide_integer_printer<unsigned short>(this);
+            provide_integer_printer<int>(this);
+            provide_integer_printer<unsigned int>(this);
+            provide_integer_printer<long>(this);
+            provide_integer_printer<unsigned long>(this);
+            provide_integer_printer<long long>(this);
+            provide_integer_printer<unsigned long long>(this);
+
             provide_integer_printer<std::int16_t>(this);
             provide_integer_printer<std::uint16_t>(this);
             provide_integer_printer<std::int32_t>(this);
