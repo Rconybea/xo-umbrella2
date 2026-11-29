@@ -56,7 +56,14 @@ namespace xo {
             /* the referent is unchanged: still found by its own typeid */
             REQUIRE(Reflect::require<std::string>() == value_td);
             REQUIRE(value_td->metatype() != Metatype::mt_pointer);
-            REQUIRE(value_td->native_typeinfo() == &typeid(std::string));
+            /* compare the type_info objects, not their addresses: this
+             * entry was established inside libreflect (TypeDescrTable's
+             * ctor requires std::string), and clang's 2-level namespaces
+             * give each image its own typeid(std::string).  operator==
+             * handles that; TypeInfoRef::is_equal, which keys the table,
+             * compares hash_code and name for the same reason
+             */
+            REQUIRE(*value_td->native_typeinfo() == typeid(std::string));
         }
 
         TEST_CASE("pointer-repr-of-each-pointer-kind", "[reflect][reference]") {
