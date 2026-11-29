@@ -241,10 +241,23 @@ namespace xo {
 
             std::thread writer([&]() {
                 for (long k = 1; !stop.load(); ++k) {
-                    std::lock_guard<std::mutex> lock(p.m_);
-                    p.a_ = k;
+                    {
+                        std::lock_guard<std::mutex> lock(p.m_);
+                        p.a_ = k;
+                        /* widen the window in which a_ != b_, so a reader
+                         * that skipped the guard would see them differ
+                         */
+                        std::this_thread::yield();
+                        p.b_ = k;
+                    }
+
+                    /* and yield with m_ released.  Without this the writer
+                     * re-acquires immediately and the printing thread can
+                     * starve: darwin's firstfit mutex leaves it in
+                     * __psynch_mutexwait for ~50ms per acquisition, which
+                     * is 10s over the 200 prints below
+                     */
                     std::this_thread::yield();
-                    p.b_ = k;
                 }
             });
 
