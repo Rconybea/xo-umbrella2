@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "DVsmDefContFrame.hpp"
+#include "define/DVsmDefContFrame.hpp"
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/alloc2/Collector.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */

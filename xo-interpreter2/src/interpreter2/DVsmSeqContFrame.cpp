@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "DVsmSeqContFrame.hpp"
+#include "sequence/DVsmSeqContFrame.hpp"
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo {

@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "DVsmRcx.hpp"
+#include "rcx/DVsmRcx.hpp"
 #include "VirtualSchematikaMachine.hpp"
 #include <xo/facet/FacetRegistry.hpp>
 

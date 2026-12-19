@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "DVsmApplyClosureFrame.hpp"
+#include "apply/DVsmApplyClosureFrame.hpp"
 #include "LocalEnv.hpp"
 #include <xo/printable2/Printable.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */

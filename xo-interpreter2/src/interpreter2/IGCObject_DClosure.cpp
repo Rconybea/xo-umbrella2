@@ -11,7 +11,7 @@
  *       [idl/IGCObject_DClosure.json5]
 **/
 
-#include "detail/IGCObject_DClosure.hpp"
+#include "closure/IGCObject_DClosure.hpp"
 
 namespace xo {
     namespace scm {

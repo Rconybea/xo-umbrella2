@@ -11,7 +11,7 @@
  *       [idl/IGCObject_DVsmApplyClosureFrame.json5]
 **/
 
-#include "detail/IGCObject_DVsmApplyClosureFrame.hpp"
+#include "apply/IGCObject_DVsmApplyClosureFrame.hpp"
 
 namespace xo {
     namespace scm {

@@ -11,7 +11,7 @@
  *       [idl/IPrintable_DVsmApplyClosureFrame.json5]
 **/
 
-#include "detail/IPrintable_DVsmApplyClosureFrame.hpp"
+#include "apply/IPrintable_DVsmApplyClosureFrame.hpp"
 
 namespace xo {
     namespace scm {

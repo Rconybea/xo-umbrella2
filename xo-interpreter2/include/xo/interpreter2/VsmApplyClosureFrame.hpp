@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include "DVsmApplyClosureFrame.hpp"
-#include "detail/IGCObject_DVsmApplyClosureFrame.hpp"
-#include "detail/IPrintable_DVsmApplyClosureFrame.hpp"
+#include "apply/DVsmApplyClosureFrame.hpp"
+#include "apply/IGCObject_DVsmApplyClosureFrame.hpp"
+#include "apply/IPrintable_DVsmApplyClosureFrame.hpp"
 
 /* end VsmApplyClosureFrame.hpp */

@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "DVsmApplyFrame.hpp"
+#include "apply/DVsmApplyFrame.hpp"
 #include <xo/object2/Array.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 

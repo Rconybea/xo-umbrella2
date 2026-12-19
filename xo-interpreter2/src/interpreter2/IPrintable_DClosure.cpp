@@ -11,7 +11,7 @@
  *       [idl/IPrintable_DClosure.json5]
 **/
 
-#include "detail/IPrintable_DClosure.hpp"
+#include "closure/IPrintable_DClosure.hpp"
 
 namespace xo {
     namespace scm {

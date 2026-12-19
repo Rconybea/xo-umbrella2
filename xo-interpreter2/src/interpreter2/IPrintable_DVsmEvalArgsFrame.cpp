@@ -11,7 +11,7 @@
  *       [idl/IPrintable_DVsmEvalArgsFrame.json5]
 **/
 
-#include "detail/IPrintable_DVsmEvalArgsFrame.hpp"
+#include "evalargs/IPrintable_DVsmEvalArgsFrame.hpp"
 
 namespace xo {
     namespace scm {

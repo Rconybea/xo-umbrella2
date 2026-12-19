@@ -11,7 +11,7 @@
  *       [idl/IRuntimeContext_DVsmRcx.json5]
 **/
 
-#include "detail/IRuntimeContext_DVsmRcx.hpp"
+#include "rcx/IRuntimeContext_DVsmRcx.hpp"
 
 namespace xo {
     namespace scm {

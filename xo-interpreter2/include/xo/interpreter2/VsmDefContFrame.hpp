@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "DVsmDefContFrame.hpp"
+#include "define/DVsmDefContFrame.hpp"
 #include "define/IGCObject_DVsmDefContFrame.hpp"
 #include "define/IPrintable_DVsmDefContFrame.hpp"
 

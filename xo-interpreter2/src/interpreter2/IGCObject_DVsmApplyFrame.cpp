@@ -11,7 +11,7 @@
  *       [idl/IGCObject_DVsmApplyFrame.json5]
 **/
 
-#include "detail/IGCObject_DVsmApplyFrame.hpp"
+#include "apply/IGCObject_DVsmApplyFrame.hpp"
 
 namespace xo {
     namespace scm {

@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "DVsmRcx.hpp"
-#include "detail/IRuntimeContext_DVsmRcx.hpp"
+#include "rcx/DVsmRcx.hpp"
+#include "rcx/IRuntimeContext_DVsmRcx.hpp"
 
 /* end VsmRcx.hpp */

@@ -11,7 +11,7 @@
  *       [idl/IPrintable_DVsmApplyFrame.json5]
 **/
 
-#include "detail/IPrintable_DVsmApplyFrame.hpp"
+#include "apply/IPrintable_DVsmApplyFrame.hpp"
 
 namespace xo {
     namespace scm {

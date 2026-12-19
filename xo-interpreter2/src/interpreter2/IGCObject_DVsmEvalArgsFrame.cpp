@@ -11,7 +11,7 @@
  *       [idl/IGCObject_DVsmEvalArgsFrame.json5]
 **/
 
-#include "detail/IGCObject_DVsmEvalArgsFrame.hpp"
+#include "evalargs/IGCObject_DVsmEvalArgsFrame.hpp"
 
 namespace xo {
     namespace scm {

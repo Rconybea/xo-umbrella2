@@ -922,15 +922,28 @@ namespace xo {
                 return std::string(XO_WEBSOCK_UTEST_SOURCE_DIR) + "/golden/" + name;
             }
 
-            /** the golden snapshot for the compiler this test is built with.
-             *  A snapshot's type names (_canonical_type_, _short_type_) are
-             *  the compiler's own spelling -- xo::reflect::type_name<T>,
-             *  from __PRETTY_FUNCTION__ -- so each compiler has its own
-             *  golden (.xo-backlog/xo-websock/issues/19).  nullptr: none yet
+            /** the golden snapshot for the toolchain this test is built
+             *  with.  A snapshot's type names (_canonical_type_,
+             *  _short_type_) are the compiler's own spelling --
+             *  xo::reflect::type_name<T>, from __PRETTY_FUNCTION__ -- so
+             *  each toolchain has its own golden
+             *  (.xo-backlog/xo-websock/issues/19).  nullptr: none yet
+             *
+             *  The standard library splits clang in two, so the compiler
+             *  alone does not pick a golden.  One std::uint64_t, three
+             *  spellings: 'long unsigned int' (gcc/libstdc++), 'unsigned
+             *  long' (clang/libstdc++), 'unsigned long long'
+             *  (clang/libc++ -- darwin names int64 with long long).  And
+             *  libc++ prints the std::string typedef where libstdc++ gives
+             *  std::basic_string<char>.
              **/
             constexpr char const * c_golden_name =
 #if defined(__clang__)      /* before __GNUC__: clang defines both */
+#  if defined(_LIBCPP_VERSION)
+                "server-snapshot.clang-libc++.json";
+#  else
                 "server-snapshot.clang.json";
+#  endif
 #elif defined(__GNUC__)
                 "server-snapshot.gcc.json";
 #else
@@ -961,9 +974,10 @@ namespace xo {
              *   XO_UPDATE_GOLDEN=1 utest.websock.live "[golden]"
              * rewrites utest/golden/server-snapshot.<compiler>.json in the
              * source tree -- for the compiler this test was built with.
-             * Bless under BOTH: gcc in an ordinary build; clang as CI builds
-             * it, inside nix-shell ci-nxfs.nix -A xo-builder-shell
-             * (.xo-backlog/ci/issues/03) with CC=clang CXX=clang++
+             * Bless under ALL THREE: gcc in an ordinary build; clang as CI
+             * builds it, inside nix-shell ci-nxfs.nix -A xo-builder-shell
+             * (.xo-backlog/ci/issues/03) with CC=clang CXX=clang++; and
+             * clang on darwin, which is the libc++ one
              */
             auto box = std::make_shared<SinkBox>();
 
