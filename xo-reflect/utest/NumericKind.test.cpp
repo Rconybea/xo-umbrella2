@@ -19,6 +19,25 @@
 #include <cstdint>
 #include <string>
 
+/* Reflecting a 128-bit type needs 'typeinfo for __int128' (_ZTIn) at link
+ * time, because EstablishTypeDescr::establish<T>() takes &typeid(T).
+ *
+ * Measured on roly-laptop-26 (clang 18.1.8 / libc++ 18.1.8, arm64 darwin,
+ * 2026-12-21): libc++abi.1.0.dylib DOES export __ZTIn, but libc++.1.0.dylib
+ * does not re-export it and the clang driver puts only -lc++ on the link
+ * line -- so the reference goes unresolved unless -lc++abi is added.  With
+ * it, typeid(__int128).name() links and prints 'n'.
+ *
+ * The condition is therefore about the link line, which no macro can see.
+ * This is a proxy: exclude libc++, the one configuration measured to fail,
+ * and nothing else.  It is deliberately NOT 'only libstdc++' -- that would
+ * also exclude a libc++ build that does link -lc++abi.  Unverified on
+ * gcc/libstdc++; narrow it there.  See .xo-backlog/xo-reflect/issues/10.
+ */
+#if defined(__SIZEOF_INT128__) && !defined(_LIBCPP_VERSION)
+#  define XO_UTEST_HAVE_INT128_RTTI 1
+#endif
+
 namespace xo {
     using xo::reflect::NumericKind;
     using xo::reflect::Reflect;
@@ -102,6 +121,13 @@ namespace xo {
              */
             check_signed_integer<std::int32_t>();
             check_signed_integer<std::int64_t>();
+
+#ifdef XO_UTEST_HAVE_INT128_RTTI
+            /* the only is_i128() positive case: guarded because reflecting it
+             * emits a typeinfo reference this toolchain may not resolve
+             */
+            check_signed_integer<__int128>();
+#endif
         }
 
         TEST_CASE("numeric-kind-unsigned-integers", "[reflect][numeric]") {
@@ -112,6 +138,10 @@ namespace xo {
             check_unsigned_integer<unsigned long long>();
             check_unsigned_integer<std::uint64_t>();
             check_unsigned_integer<std::size_t>();
+
+#ifdef XO_UTEST_HAVE_INT128_RTTI
+            check_unsigned_integer<unsigned __int128>();
+#endif
         }
 
         TEST_CASE("numeric-kind-floating-point", "[reflect][numeric]") {
