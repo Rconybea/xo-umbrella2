@@ -18,7 +18,8 @@ set(SELF_SOURCE_FILES
     Guard.test.cpp
     AdoptParent.test.cpp
     MapTdx.test.cpp
-    ReferenceTdx.test.cpp)
+    ReferenceTdx.test.cpp
+    NumericKind.test.cpp)
 
 xo_add_utest_executable(${SELF_EXECUTABLE_NAME} ${SELF_SOURCE_FILES})
 xo_self_dependency(${SELF_EXECUTABLE_NAME} reflect)
