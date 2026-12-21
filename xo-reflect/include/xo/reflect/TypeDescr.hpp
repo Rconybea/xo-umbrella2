@@ -3,6 +3,7 @@
 #pragma once
 
 #include "TypeDescrExtra.hpp"
+#include "NumericKind.hpp"
 #include <xo/ppsink/Prettifier.hpp>
 #include <xo/ppsink/PpSink.hpp>
 #include <xo/cxxutil/demangle.hpp>
@@ -92,6 +93,11 @@ namespace xo {
                  *  Zero for void
                  **/
                 virtual uint32_t size() const = 0;
+                /** report what kind of number the target type is, if any.
+                 *  With size(), this gives the representational predicates
+                 *  (TypeDescrBase::is_i64() and friends)
+                 **/
+                virtual NumericKind numeric_kind() const = 0;
                 /** invoke destructor for target type at address @p addr **/
                 virtual void dtor(void * addr) const = 0;
             };
@@ -109,6 +115,10 @@ namespace xo {
                     return sizeof(T);
                 }
 
+                virtual NumericKind numeric_kind() const override {
+                    return numeric_kind_of<T>();
+                }
+
                 virtual void dtor(void * addr) const override {
                     T * obj = reinterpret_cast<T *>(addr);
 
@@ -120,6 +130,9 @@ namespace xo {
             template<>
             struct InvokerAux<void> : public Invoker {
                 virtual uint32_t size() const override { return 0; }
+                virtual NumericKind numeric_kind() const override {
+                    return NumericKind::nk_not_numeric;
+                }
                 virtual void dtor(void *) const override {}
             };
 
@@ -127,6 +140,9 @@ namespace xo {
             template <typename Ret, typename... Args>
             struct InvokerAux<Ret(Args...)> : public Invoker {
                 virtual uint32_t size() const override { return 0; }
+                virtual NumericKind numeric_kind() const override {
+                    return NumericKind::nk_not_numeric;
+                }
                 virtual void dtor(void *) const override {}
             };
 
@@ -136,12 +152,18 @@ namespace xo {
             template <typename T>
             struct InvokerAux<T &> : public Invoker {
                 virtual uint32_t size() const override { return 0; }
+                virtual NumericKind numeric_kind() const override {
+                    return NumericKind::nk_not_numeric;
+                }
                 virtual void dtor(void *) const override {}
             };
 
             template <typename T>
             struct InvokerAux<T &&> : public Invoker {
                 virtual uint32_t size() const override { return 0; }
+                virtual NumericKind numeric_kind() const override {
+                    return NumericKind::nk_not_numeric;
+                }
                 virtual void dtor(void *) const override {}
             };
         } /*namespace detail*/
