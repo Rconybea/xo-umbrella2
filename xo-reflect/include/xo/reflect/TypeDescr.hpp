@@ -390,9 +390,54 @@ namespace xo {
                 }
             } /*recover_native2*/
 
-            bool is_i128() const;
-            bool is_i64() const;
-            bool is_f64() const;
+            /** @brief what kind of number this type is, if any.
+             *  With size(), this gives the width-named predicates below.
+             *  See NumericKind.hpp
+             **/
+            NumericKind numeric_kind() const { return invoker_->numeric_kind(); }
+
+            /* These ask kind-and-width rather than type identity, and there
+             * is a subtle point we need to be careful of:
+             * 1. in c++, 'long' and 'long long' are required to be
+             *    distinct types.  The two types can have the same size however!
+             * 2. Reflect lookup is based on type _identity_,
+             *    so Reflect::reflect<long>() != Reflect::reflect<long long>()
+             *    is guaranteed.
+             * 3. In XO we really want explicit widths.
+             *    i.e. we want say 'i64', 'u32' etc.
+             * 4. Unfortunately this is ambiguous as far as
+             *    C++ type identity is concerned.  std::int64_t could be
+             *    'long' or 'long long', but not both.
+             * 5. So ask the representation directly: NumericKind for the
+             *    kind, size() for the width.  Both spellings of a 64-bit
+             *    signed integer then answer is_i64() on every host, where
+             *    is_native<std::int64_t>() answered for only the one the
+             *    host happened to name (.xo-backlog/xo-reflect/issues/10)
+             */
+            bool is_i32() const {
+                return ((this->numeric_kind() == NumericKind::nk_signed_integer)
+                        && (this->size() == 4));
+            }
+            bool is_i64() const {
+                return ((this->numeric_kind() == NumericKind::nk_signed_integer)
+                        && (this->size() == 8));
+            }
+            bool is_i128() const {
+                return ((this->numeric_kind() == NumericKind::nk_signed_integer)
+                        && (this->size() == 16));
+            }
+            /** true iff an 8-byte floating-point type.
+             *
+             *  Deliberately symmetric with is_i64(): the question is the
+             *  representation, not which type 'double' names.  On a target
+             *  where long double is binary64 (arm64 darwin) this answers
+             *  true for long double too, and false on one where it is wider
+             *  (RC, 2026-12-20)
+             **/
+            bool is_f64() const {
+                return ((this->numeric_kind() == NumericKind::nk_floating_point)
+                        && (this->size() == 8));
+            }
 
             bool is_pointer() const { return this->tdextra_->is_pointer(); }
             bool is_vector() const { return this->tdextra_->is_vector(); }
