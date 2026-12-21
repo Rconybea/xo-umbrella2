@@ -52,6 +52,10 @@ namespace xo {
 
         /** @brief the NumericKind of @tparam T
          *
+         *  categorize different native types that also
+         *  have arithmetic support: signed/unsigned integers,
+         *  floating-point types, char types, boolean type.
+         *
          *  Top-level cv-qualifiers do not change a representation, so they
          *  are stripped first.
          **/
