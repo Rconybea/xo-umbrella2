@@ -469,8 +469,6 @@ namespace xo {
 #endif
 
         TypeDescrTable::TypeDescrTable() {
-            /* want long == i64 */
-            static_assert(sizeof(long) == 8);
             /* want double == f64 */
             static_assert(sizeof(double) == 8);
 
