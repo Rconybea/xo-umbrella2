@@ -47,6 +47,8 @@ set(SELF_SRCS
     IGCObject_DIfElseExpr.cpp
     IPrintable_DIfElseExpr.cpp
 
+    DPromptExpr.cpp
+
     DSequenceExpr.cpp
     IExpression_DSequenceExpr.cpp
     IGCObject_DSequenceExpr.cpp

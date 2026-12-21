@@ -94,6 +94,7 @@ namespace xo {
 
             case tokentype::tk_comma:
             case tokentype::tk_lambda:
+            case tokentype::tk_prompt:
             case tokentype::tk_def:
             case tokentype::tk_deftype:
             case tokentype::tk_if:

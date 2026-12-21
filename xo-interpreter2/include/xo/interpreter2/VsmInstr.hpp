@@ -38,6 +38,9 @@ namespace xo {
              **/
             static VsmInstr c_ifelse_cont;
 
+            /** restore VSM state for continuation of a prompt expression **/
+            static VsmInstr c_prompt_cont;
+
             /** loop to evaluate members of a SequenceExpr **/
             static VsmInstr c_seq_cont;
 

@@ -43,6 +43,11 @@ namespace xo {
             /** continuation to act on a branch **/
             ifelse_cont,
 
+            /** continuation to restore vsm registers (stack, cont)
+             *  after invoking a prompt
+             **/
+            prompt_cont,
+
             /** Loop over elements of a SequenceExpr **/
             seq_cont,
 

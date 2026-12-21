@@ -11,7 +11,7 @@
 
 namespace xo {
     namespace scm {
-        /** @brief saved VSM state during evaluation of a SequenceExpr
+        /** @brief Saved VSM state during evaluation of a DefineExpr
          **/
         class DVsmDefContFrame {
         public:
@@ -56,7 +56,6 @@ namespace xo {
             ///@}
             /** @defgrouop scm-vsmseqcontframe-printable-facet printable facet **/
             ///@{
-
 
             /** structured pretty-printing: render into @p sink **/
             void pretty(xo::pp::PpSink & sink) const;

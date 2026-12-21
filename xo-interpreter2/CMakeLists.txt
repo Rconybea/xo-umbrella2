@@ -117,6 +117,15 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-gcobject-vsmpromptcontframe
+    FACET_PKG xo_alloc2
+    INPUT idl/IGCObject_DVsmPromptContFrame.json5
+)
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
     TARGET xo-interpreter2-facetimpl-gcobject-vsmseqcontframe
     FACET_PKG xo_alloc2
     INPUT idl/IGCObject_DVsmSeqContFrame.json5

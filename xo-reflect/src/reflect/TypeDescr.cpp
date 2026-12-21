@@ -389,6 +389,18 @@ namespace xo {
         bool
         TypeDescrBase::is_i64() const
         {
+            // There's a subtle point we need to be careful of.
+            // 1. in c++, 'long' and 'long long' are required to be
+            //    distinct types.  The two types can have the same size however!
+            // 2. Reflect lookup is based on type _identity_,
+            //    so Reflect::reflect<long>() != Reflect::reflect<long long>()
+            //    is guaranteed.
+            // 3. In XO we really want explicit widths.
+            //    i.e. we want say 'i64', 'u32' etc.
+            // 4. Unfortunately this is ambiguous as far asa
+            //    C++ type identity is concerned.  std::int64_t could be
+            //    'long' or 'long long', but not both.
+
             // FIXME: on apple/clang may need to use long long
 
             static_assert(sizeof(std::int64_t) == 8);

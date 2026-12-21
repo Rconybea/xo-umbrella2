@@ -1,4 +1,4 @@
-/** @file VirtualSchematikaMachine.hpp
+/** @file DVirtualSchematikaMachine.hpp
  *
  *  @author Roland Conybare, Jan 2026
  **/
@@ -20,6 +20,8 @@
 
 namespace xo {
     namespace scm {
+        class DVsmPromptContFrame;
+
         /** similar to @ref xo::scm::ReaderResult **/
         struct VsmResult {
             using AGCObject = xo::mm::AGCObject;
@@ -97,13 +99,13 @@ namespace xo {
              *  memory.
              **/
             static DVirtualSchematikaMachine * _make(obj<AAllocator> mm,
-                                                    const VsmConfig & config,
-                                                    obj<AAllocator> aux_mm);
+                                                     const VsmConfig & config,
+                                                     obj<AAllocator> aux_mm);
 
             /** like _make(), but create fop **/
             static obj<AGCObject,DVirtualSchematikaMachine> make(obj<AAllocator> mm,
-                                                                const VsmConfig & config,
-                                                                obj<AAllocator> aux_mm);
+                                                                 const VsmConfig & config,
+                                                                 obj<AAllocator> aux_mm);
 
             /** allocator for schematika data **/
             obj<AAllocator> allocator() const noexcept;
@@ -210,6 +212,10 @@ namespace xo {
              **/
             void _do_eval_if_else_op();
 
+            /** evaluate a prompt expression
+             **/
+            void _do_eval_prompt_op();
+
             /** evaluate a sequence expression
              *  Require:
              * - expression in @ref expr_
@@ -249,6 +255,9 @@ namespace xo {
              *  after evaluating test condition
              **/
             void _do_ifelse_cont_op();
+
+            /** continuation after normal return from a prompt body **/
+            void _do_prompt_cont_op();
 
             /** loop continuation after evaluating element of a SequenceExpr **/
             void _do_seq_cont_op();
@@ -318,6 +327,9 @@ namespace xo {
 
             /** stack pointer **/
             obj<AGCObject> stack_;
+
+            /** prompt-stack for effects **/
+            DVsmPromptContFrame * prompt_stack_ = nullptr;
 
             /** expression register **/
             obj<AExpression> expr_;

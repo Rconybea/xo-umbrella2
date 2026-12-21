@@ -15,7 +15,7 @@ namespace xo {
         class DUniqueString; // see DUniqueString.hpp
 
         /** @class DDefineExpr
-         *  @brief an expression that introduces a variable.
+         *  @brief Introduces a variable and optional initial value
          *
          *  Variable may optionally be declared with a type,
          *  and may come with an expression specifying an initial value

@@ -1,0 +1,57 @@
+/** @file DVsmPromptContFrame.cpp
+ *
+ *  @author Roland Conybeare, Dec 2026
+ **/
+
+#include "VsmPromptContFrame.hpp"
+#include <xo/expression2/PromptExpr.hpp>
+
+// #include <xo/alloc2/Collector.hpp>
+// #include <xo/ppsink/pretty_struct.hpp> /* sink.pretty_struct(..), field(..) */
+
+namespace xo::scm {
+
+    DVsmPromptContFrame::DVsmPromptContFrame(const DUniqueString * prompt_name,
+                                             obj<AGCObject> parent_stack,
+                                             DVsmPromptContFrame * parent_prompt_stack,
+                                             VsmInstr cont)
+        : prompt_name_{prompt_name},
+          parent_stack_{parent_stack},
+          parent_prompt_stack_{parent_prompt_stack},
+          cont_{cont}
+    {}
+
+    DVsmPromptContFrame *
+    DVsmPromptContFrame::make(obj<AAllocator> mm,
+                              const DUniqueString * prompt_name,
+                              obj<AGCObject> parent_stack,
+                              DVsmPromptContFrame * parent_prompt_stack,
+                              VsmInstr cont)
+    {
+        void * mem = mm.alloc_for<DVsmPromptContFrame>();
+
+        return new (mem) DVsmPromptContFrame(prompt_name,
+                                             parent_stack, parent_prompt_stack,
+                                             cont);
+    }
+
+    // gcobject facet
+
+    DVsmPromptContFrame *
+    DVsmPromptContFrame::gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept
+    {
+        return gc.std_move_for<DVsmPromptContFrame>(this);
+    }
+
+    void
+    DVsmPromptContFrame::visit_gco_children(VisitReason reason,
+                                            obj<AGCObjectVisitor> gc) noexcept
+    {
+        gc.visit_child(reason, &prompt_name_);
+        gc.visit_child(reason, &parent_stack_);
+        gc.visit_child(reason, &parent_prompt_stack_);
+    }
+
+} /*namespace xo::scm*/
+
+/* end DVsmPromptContFrame.cpp */

@@ -51,7 +51,7 @@ public:
     void * alloc_copy_for(const T * src) noexcept {
         return O::iface()->alloc_copy(O::data(), (std::byte *)const_cast<T *>(src));
     }
-    
+
     /** convenience: move typed pointer **/
     template <typename T>
     T * std_move_for(T * src) noexcept {
@@ -61,27 +61,26 @@ public:
         }
         return nullptr;
     }
-    
+
     /** visit a gcobject child pointer in place.
         Defined in RCollector_aux.hpp to avoid #include cycle
         (for historical reasons - coul d be in RGCObject_aux.hpp?)
      **/
     template <typename DRepr>
     void visit_child(VisitReason reason, xo::facet::obj<AGCObject,DRepr> * p_obj);
-    
+
     /** visit typed child data pointer in place.
         Defined in RGCObject.hpp to avoid #include cycle
      **/
     template <typename DRepr>
     void visit_child(VisitReason reason, DRepr ** pp_data);
-    
+
     /** visit faceted object pointer stored using some facet
         other than AGCObject
      **/
     template <typename AFacet, typename DRepr>
     requires (!std::is_same_v<AFacet, AGCObject>)
     void visit_poly_child(VisitReason reason, obj<AFacet,DRepr> * p_pivot);
-    
 
     // builtin methods
     bool _has_null_vptr() const noexcept { return O::iface()->_has_null_vptr(); }

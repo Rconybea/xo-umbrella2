@@ -1,7 +1,7 @@
 {
     mode: "implementation",
     output_hpp_dir: "include/xo/interpreter2",
-    output_impl_subdir: "detail",
+    output_impl_subdir: "closure",
     includes: [
         "<xo/procedure2/RuntimeContext.hpp>",
         "<xo/procedure2/detail/IRuntimeContext_Xfer.hpp>",

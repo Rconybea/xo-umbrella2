@@ -1,7 +1,7 @@
 /** @file VsmEvalArgsFrame.hpp
-*
-*  @author Roland Conybeare, Feb 2026
-**/
+ *
+ *  @author Roland Conybeare, Feb 2026
+ **/
 
 #pragma once
 

@@ -41,6 +41,17 @@ namespace xo {
          *    def matrixproduct(x : matrix, y : matrix) {
          *      [i, j : x.row(i) * y.col(j)];
          *    };
+         *
+         *    def foo() {
+         *      prompt k_1 {
+         *        ...
+         *          let
+         *            k = shift(k_1);
+         *          in
+         *            ...
+         *      }
+         *    };
+         *
          *  @endcode
          **/
         enum class tokentype {
@@ -152,6 +163,9 @@ namespace xo {
 
             /** keyword @c 'lambda' **/
             tk_lambda,
+
+            /** keyword @c 'prompt' **/
+            tk_prompt,
 
             /** keyword @c 'if' **/
             tk_if,

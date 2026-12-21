@@ -40,12 +40,17 @@ namespace xo {
             variable,
             /** variabele reference (possibly non-local) **/
             varref,
+
             /** if-then-else **/
             ifexpr,
+
+            /** mark named endpoint of a delimited continuation **/
+            prompt,
+
             /** sequence **/
             sequence,
 #ifdef NOT_YET
-            )            /** type conversion **/
+            /** type conversion **/
             convert,
 #endif
 
@@ -71,6 +76,7 @@ namespace xo {
             case exprtype::variable: return "variable";
             case exprtype::varref: return "varref";
             case exprtype::ifexpr: return "if_expr";
+            case exprtype::prompt: return "prompt";
             case exprtype::sequence: return "sequence";
 #ifdef NOT_YET
             case exprtype::convert: return "convert";

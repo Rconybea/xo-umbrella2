@@ -124,6 +124,7 @@ namespace xo {
             case tokentype::tk_nil:
             case tokentype::tk_type:
             case tokentype::tk_lambda:
+            case tokentype::tk_prompt:
             case tokentype::tk_let:
             case tokentype::tk_in:
             case tokentype::tk_end:

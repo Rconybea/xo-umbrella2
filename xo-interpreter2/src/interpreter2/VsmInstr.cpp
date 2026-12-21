@@ -19,6 +19,7 @@ namespace xo {
             case vsm_opcode::def_cont: return "def_cont";
             case vsm_opcode::apply_cont: return "apply_cont";
             case vsm_opcode::ifelse_cont: return "ifelse_cont";
+            case vsm_opcode::prompt_cont: return "prompt_cont";
             case vsm_opcode::seq_cont: return "seq_cont";
             case vsm_opcode::N:
                 break;
@@ -50,6 +51,9 @@ namespace xo {
 
         VsmInstr
         VsmInstr::c_ifelse_cont = VsmInstr(vsm_opcode::ifelse_cont);
+
+        VsmInstr
+        VsmInstr::c_prompt_cont = VsmInstr(vsm_opcode::prompt_cont);
 
         VsmInstr
         VsmInstr::c_seq_cont = VsmInstr(vsm_opcode::seq_cont);

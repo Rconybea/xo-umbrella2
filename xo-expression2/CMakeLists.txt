@@ -274,7 +274,6 @@ xo_add_genfacetimpl(
 xo_add_genfacetimpl(
     TARGET xo-expression2-facetimpl-expression-ifelseexpr
     FACET_PKG xo_expression2
-#    REPR IfElseExpr
     INPUT idl/IExpression_DIfElseExpr.json5
 )
 
@@ -290,6 +289,22 @@ xo_add_genfacetimpl(
     TARGET xo-expression2-facetimpl-printable-ifelseexpr
     FACET_PKG xo_printable2
     INPUT idl/IPrintable_DIfElseExpr.json5
+)
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-expression2-facetimpl-expression-promptexpr
+    FACET_PKG xo_expression2
+    INPUT idl/IExpression_DPromptExpr.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-expression2-facetimpl-gcobject-promptexpr
+    FACET_PKG xo_alloc2
+    INPUT idl/IGCObject_DPromptExpr.json5
 )
 
 # ----------------------------------------------------------------

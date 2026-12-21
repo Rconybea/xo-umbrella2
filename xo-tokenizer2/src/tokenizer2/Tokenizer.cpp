@@ -603,6 +603,8 @@ namespace xo {
                     tk_type = tokentype::tk_deftype;
                 } else if (tk_text == "lambda") {
                     tk_type = tokentype::tk_lambda;
+                } else if (tk_text == "prompt") {
+                    tk_type = tokentype::tk_prompt;
                 } else if (tk_text == "if") {
                     tk_type = tokentype::tk_if;
                 } else if (tk_text == "then") {

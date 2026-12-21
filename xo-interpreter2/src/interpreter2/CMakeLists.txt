@@ -4,7 +4,7 @@ set(SELF_LIB xo_interpreter2)
 set(SELF_SRCS
     init_interpreter2.cpp
     SetupInterpreter2.cpp
-	Interpreter2Appcx.cpp
+    Interpreter2Appcx.cpp
 
     VsmPrimitives.cpp
 
@@ -31,6 +31,9 @@ set(SELF_SRCS
     IGCObject_DVsmIfElseContFrame.cpp
     IPrintable_DVsmIfElseContFrame.cpp
 
+    DVsmPromptContFrame.cpp
+    IGCObject_DVsmPromptContFrame.cpp
+
     DVsmSeqContFrame.cpp
     IGCObject_DVsmSeqContFrame.cpp
     IPrintable_DVsmSeqContFrame.cpp
@@ -53,4 +56,3 @@ xo_add_shared_library4(${SELF_LIB} ${PROJECT_NAME}Targets ${PROJECT_VERSION} 1 $
 # note: deps here must also appear in cmake/xo_interpreter2Config.cmake.in
 xo_dependency(${SELF_LIB} xo_reader2)
 xo_dependency(${SELF_LIB} xo_gc)
-

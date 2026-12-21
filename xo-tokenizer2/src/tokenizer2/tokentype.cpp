@@ -55,6 +55,7 @@ namespace xo {
                 CASE(tk_def);
                 CASE(tk_deftype);
                 CASE(tk_lambda);
+                CASE(tk_prompt);
                 CASE(tk_if);
                 CASE(tk_then);
                 CASE(tk_else);

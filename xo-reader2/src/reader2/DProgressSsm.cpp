@@ -313,6 +313,7 @@ namespace xo {
             case tokentype::tk_nil:
             case tokentype::tk_type:
             case tokentype::tk_lambda:
+            case tokentype::tk_prompt:
                 break;
             case tokentype::tk_let:
             case tokentype::tk_in:

@@ -1,23 +1,25 @@
-/** @file VirtualSchematikaMachine.cpp
+/** @file DVirtualSchematikaMachine.cpp
  *
  *  @author Roland Conybeare, Jan 2026
  **/
 
+#include "VirtualSchematikaMachine.hpp"
 #include "Closure.hpp"
 #include "DPrimitive_gco_2_gco_gco.hpp"
 #include "DPrimitive_gco_3_dict_string_gco.hpp"
-#include "VirtualSchematikaMachine.hpp"
 #include "VsmApplyClosureFrame.hpp"
 #include "VsmApplyFrame.hpp"
 #include "VsmDefContFrame.hpp"
 #include "VsmEvalArgsFrame.hpp"
 #include "VsmIfElseContFrame.hpp"
+#include "VsmPromptContFrame.hpp"
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
 #include <xo/expression2/ApplyExpr.hpp>
 #include <xo/expression2/Constant.hpp>
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/expression2/LambdaExpr.hpp>
+#include <xo/expression2/PromptExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
 #include <xo/numeric/NumericDispatch.hpp>
 #include <xo/procedure2/Primitive_gco_0.hpp>
@@ -347,6 +349,9 @@ namespace xo {
             case vsm_opcode::ifelse_cont:
                 _do_ifelse_cont_op();
                 break;
+            case vsm_opcode::prompt_cont:
+                _do_prompt_cont_op();
+                break;
             case vsm_opcode::seq_cont:
                 _do_seq_cont_op();
                 break;
@@ -382,6 +387,9 @@ namespace xo {
                 break;
             case exprtype::ifexpr:
                 _do_eval_if_else_op();
+                break;
+            case exprtype::prompt:
+                _do_eval_prompt_op();
                 break;
             case exprtype::sequence:
                 _do_eval_sequence_op();
@@ -635,6 +643,45 @@ namespace xo {
             this->expr_ = ifelse_expr->test();
             this->pc_ = VsmInstr::c_eval;
             this->cont_ = VsmInstr::c_ifelse_cont;
+        }
+
+        void
+        DVirtualSchematikaMachine::_do_eval_prompt_op()
+        {
+            // control:
+            //   self -> eval(body) -?-> _do_prompt_cont_op
+            //
+            // Body may invoke continuation delimited by this prompt.
+            // In that case the "-?-> ..." suffix is usurped
+
+            // vsm:
+            //   pc:           eval
+            //   expr:         e = prompt{name=n, body=b}
+            //   stack:        S
+            //   prompt_stack: PS
+            //   cont:         k
+
+            auto prompt_expr = obj<AExpression,DPromptExpr>::from(expr_);
+
+            obj<AGCObject,DVsmPromptContFrame> prompt_frame
+                (DVsmPromptContFrame::make(mm_.to_op(),
+                                           prompt_expr->name(),
+                                           this->stack_,
+                                           this->prompt_stack_,
+                                           this->cont_));
+
+            this->stack_ = prompt_frame;
+            this->prompt_stack_ = prompt_frame.data();
+            this->expr_ = prompt_expr->body();
+            this->pc_ = VsmInstr::c_eval;
+            this->cont_ = VsmInstr::c_prompt_cont;
+
+            // vsm:
+            //   pc:           eval
+            //   expr:         b
+            //   stack:        S.f,  f = promptcont{S, PS, k, e}
+            //   prompt_stack: PS.f
+            //   cont:         kprompt
         }
 
         void
@@ -948,6 +995,18 @@ namespace xo {
         }
 
         void
+        DVirtualSchematikaMachine::_do_prompt_cont_op()
+        {
+            auto frame = obj<AGCObject,DVsmPromptContFrame>::from(stack_);
+
+            assert(frame);
+
+            this->stack_ = frame->parent_stack();
+            this->pc_ = frame->cont();
+            this->cont_ = VsmInstr::c_sentinel;
+        }
+
+        void
         DVirtualSchematikaMachine::_do_seq_cont_op()
         {
             auto frame = obj<AGCObject,DVsmSeqContFrame>::from(stack_);
@@ -1013,6 +1072,7 @@ namespace xo {
             reader_.visit_gco_children(reason, gc);
 
             gc.visit_child(reason, &stack_);
+            gc.visit_child(reason, &prompt_stack_);
             gc.visit_poly_child(reason, &expr_);
             gc.visit_child(reason, &global_env_);
             gc.visit_child(reason, &local_env_);

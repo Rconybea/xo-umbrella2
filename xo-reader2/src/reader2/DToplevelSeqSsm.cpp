@@ -138,6 +138,10 @@ namespace xo {
                 this->on_lambda_token(tk, p_psm);
                 return;
 
+            case tokentype::tk_prompt:
+                this->on_prompt_token(tk, p_psm);
+                return;
+
             case tokentype::tk_if:
                 this->on_if_token(tk, p_psm);
                 return;
@@ -273,7 +277,7 @@ namespace xo {
 
         void
         DToplevelSeqSsm::on_lambda_token(const Token & tk,
-                                       ParserStateMachine * p_psm)
+                                         ParserStateMachine * p_psm)
         {
             (void)tk;
 
@@ -293,8 +297,20 @@ namespace xo {
         }
 
         void
+        DToplevelSeqSsm::on_prompt_token(const Token & tk,
+                                         ParserStateMachine * p_psm)
+        {
+            (void)tk;
+            (void)p_psm;
+
+            // DPromptSsm::start();
+
+            Super::on_token(tk, p_psm);
+        }
+
+        void
         DToplevelSeqSsm::on_if_token(const Token & tk,
-                                   ParserStateMachine * p_psm)
+                                     ParserStateMachine * p_psm)
         {
             switch (seqtype_) {
             case exprseqtype::toplevel_interactive:
@@ -314,7 +330,7 @@ namespace xo {
 
         void
         DToplevelSeqSsm::on_string_token(const Token & tk,
-                                       ParserStateMachine * p_psm)
+                                         ParserStateMachine * p_psm)
         {
             switch (seqtype_) {
             case exprseqtype::toplevel_interactive:
