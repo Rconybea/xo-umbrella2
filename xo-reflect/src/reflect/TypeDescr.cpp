@@ -401,8 +401,6 @@ namespace xo {
             //    C++ type identity is concerned.  std::int64_t could be
             //    'long' or 'long long', but not both.
 
-            // FIXME: on apple/clang may need to use long long
-
             static_assert(sizeof(std::int64_t) == 8);
 
             return Reflect::is_native<std::int64_t>(this);
