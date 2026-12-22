@@ -48,6 +48,7 @@ set(SELF_SRCS
     IPrintable_DIfElseExpr.cpp
 
     DPromptExpr.cpp
+    IExpression_DPromptExpr.cpp
 
     DSequenceExpr.cpp
     IExpression_DSequenceExpr.cpp

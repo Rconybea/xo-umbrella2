@@ -19,6 +19,8 @@ namespace xo {
                 return "deftypeexpr";
             case syntaxstatetype::lambdaexpr:
                 return "lambdaexpr";
+            case syntaxstatetype::promptexpr:
+                return "promptexpr";
             case syntaxstatetype::ifelseexpr:
                 return "ifelseexpr";
             case syntaxstatetype::sequence:

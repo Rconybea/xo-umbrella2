@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include "Expression.hpp"
 #include "DUniqueString.hpp"
+#include "Expression.hpp"
+#include "exprtype.hpp"
 #include <xo/stringtable2/DUniqueString.hpp>
 #include <xo/alloc2/GCObjectVisitor.hpp>
 
@@ -22,40 +23,65 @@ namespace xo::scm {
     class DPromptExpr {
     public:
         using AGCObjectVisitor = xo::mm::AGCObjectVisitor;
+        //using VisitReason = xo::mm::VisitReason;
         using AAllocator = xo::mm::AAllocator;
+        using TypeDescr = xo::reflect::TypeDescr;
 
     public:
         /** @defgroup scm-promptexpr-constructors **/
         ///@{
 
-        /** create instance: prompt-expr using memory from @p mm
-         *  named @p prompt_name during execution of @p body_expr
+        DPromptExpr(TypeRef prompt_tref,
+                    const DUniqueString * prompt_name,
+                    obj<AExpression> body);
+
+        /** create prompt expression using memory from @p mm
+         *  @p prompt_name and @p body_expr can be nullptr
          **/
-        static DPromptExpr * make(obj<AAllocator> mm,
+        static obj<AExpression,DPromptExpr> make(obj<AAllocator> mm,
+                                                 const DUniqueString * prompt_name,
+                                                 obj<AExpression> body_expr);
+
+        /** create instance, using memory from @p mm **/
+        static DPromptExpr * _make(obj<AAllocator> mm,
                                   const DUniqueString * prompt_name,
                                   obj<AExpression> body_expr);
-        /** create empty skeleton.  May rely on this for parsing **/
-        static DPromptExpr * make_empty(obj<AAllocator> mm);
 
-        DPromptExpr(DUniqueString * prompt_name,
-                    obj<AExpression> body);
+        /** create empty skeleton.  May reley on this for parsing **/
+        static obj<AExpression,DPromptExpr> make_empty(obj<AAllocator> mm);
+
+        /** create empty skeleton.  May rely on this for parsing **/
+        static DPromptExpr * _make_empty(obj<AAllocator> mm);
 
         ///@}
         /** @defgroup scm-promptexpr-access-methods **/
         ///@{
 
         const DUniqueString * name() const noexcept;
-        obj<AExpression> body() const noexcept { return body_; }
+        obj<AExpression> body() const noexcept;
+
+        ///@}
+        /** @defgroup scm-promptexpr-expression-facet **/
+        ///@{
+
+        exprtype extype() const noexcept;
+        TypeRef typeref() const noexcept;
+        TypeDescr valuetype() const noexcept;
+        void assign_valuetype(TypeDescr td) noexcept;
 
         ///@}
 
     private:
+        /** expression value always has type consistent with this description **/
+        TypeRef typeref_;
+
         /** prompt name **/
         const DUniqueString * prompt_name_ = nullptr;
 
         /** @ref body_ unfolds a continuation as it excutes.
-         *  That continuation splits into a prefix, and suffix,
-         *  separated at this prompt.
+         *  That continuation splits into a prefix/suffix,
+         *  separated at this prompt, in this split suffix
+         *  is a delimited continuation.
          **/
         obj<AExpression> body_;
     };

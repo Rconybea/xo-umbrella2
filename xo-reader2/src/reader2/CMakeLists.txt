@@ -43,6 +43,9 @@ set(SELF_SRCS
     IPrintable_DSequenceSsm.cpp
 
     DLambdaSsm.cpp
+    DPromptSsm.cpp
+    facet/ISyntaxStateMachine_DPromptSsm.cpp
+    facet/IPrintable_DPromptSsm.cpp
     facet/ISyntaxStateMachine_DLambdaSsm.cpp
     facet/IPrintable_DLambdaSsm.cpp
 

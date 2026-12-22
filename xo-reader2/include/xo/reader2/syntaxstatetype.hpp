@@ -27,6 +27,9 @@ namespace xo {
             /** handle lambda-expression. See @ref DLambdaSsm **/
             lambdaexpr,
 
+            /** handle prompt-expression. See @ref DPromptSsm **/
+            promptexpr,
+
             /** handle ifelse-expression. See @ref DIfElseSsm **/
             ifelseexpr,
 
