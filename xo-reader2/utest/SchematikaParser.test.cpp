@@ -2076,6 +2076,91 @@ namespace xo {
                         c_debug_flag_v);
         }
 
+        /** BASELINE for .xo-backlog/delimited-continuations/issues/01, step 0.
+         *
+         *  Feeds the acceptance input and records what the parser does with
+         *  'prompt' TODAY -- DToplevelSeqSsm::on_prompt_token is a stub whose
+         *  DPromptSsm::start() is commented out, so the token is expected to
+         *  reach an error.  Deliberately does NOT use utest_tokenizer_loop(),
+         *  which REQUIREs success on every token.
+         *
+         *  DELETE THIS TEST in the same commit that makes the parse succeed:
+         *  `i_err == 10` is a statement about the gap, not about the feature,
+         *  and it goes red the moment DPromptSsm works.  Its token-feeding
+         *  loop is worth lifting to a helper first -- the negative cases in
+         *  the ticket's step 5 want to assert WHERE they fail, which
+         *  utest_tokenizer_loop() cannot express.  Do not merely invert the
+         *  assertion: that leaves a weaker duplicate of step 5's test.
+         **/
+        void
+        test_batch_prompt_baseline(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            auto parser = fixture->parser_;
+
+            parser->begin_interactive_session();
+
+            /* def foo = lambda (x : i64) { prompt k { x + 1; } }; */
+            std::vector<Token> tk_v{
+                /* [ 0] */ Token::def_token(),
+                /* [ 1] */ Token::symbol_token("foo"),
+                /* [ 2] */ Token::singleassign_token(),
+                /* [ 3] */ Token::lambda_token(),
+                /* [ 4] */ Token::leftparen_token(),
+                /* [ 5] */ Token::symbol_token("x"),
+                /* [ 6] */ Token::colon_token(),
+                /* [ 7] */ Token::symbol_token("i64"),
+                /* [ 8] */ Token::rightparen_token(),
+                /* [ 9] */ Token::leftbrace_token(),
+                /* [10] */ Token::prompt_token(),          /* <-- the gap */
+                /* [11] */ Token::symbol_token("k"),
+                /* [12] */ Token::leftbrace_token(),
+                /* [13] */ Token::symbol_token("x"),
+                /* [14] */ Token::plus_token(),
+                /* [15] */ Token::i64_token("1"),
+                /* [16] */ Token::semicolon_token(),
+                /* [17] */ Token::rightbrace_token(),
+                /* [18] */ Token::rightbrace_token(),
+                /* [19] */ Token::semicolon_token(),
+            };
+
+            std::size_t i_err = tk_v.size();     /* index of the first error */
+            std::string err_text;
+
+            for (std::size_t i = 0; i < tk_v.size(); ++i) {
+                const auto & result = fixture->parser_->on_token(tk_v[i]);
+
+                if (result.is_error()) {
+                    i_err = i;
+                    if (result.error_description())
+                        err_text = tostr(result.error_description());
+                    break;
+                }
+            }
+
+            INFO(tostr(xtag("i_err", i_err),
+                       xtag("tk", (i_err < tk_v.size())
+                                  ? tostr(tk_v[i_err]) : std::string("<none>")),
+                       xtag("err", err_text)));
+
+            /* BASELINE, to be inverted when DPromptSsm lands: the parse fails,
+             * and it fails ON the prompt token rather than somewhere else
+             */
+            REQUIRE(i_err == 10);
+        }
+
+        TEST_CASE("SchematikaParser-batch-prompt-baseline",
+                  "[reader2][SchematikaParser][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname,
+                        &test_batch_prompt_baseline,
+                        c_debug_flag_v);
+        }
+
     } /*namespace ut*/
 } /*namespace xo*/
 

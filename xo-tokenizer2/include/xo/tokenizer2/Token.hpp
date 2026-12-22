@@ -145,6 +145,7 @@ namespace xo {
             static Token deftype_token() { return Token(tokentype::tk_deftype); }
             /** token representing keyword @c lambda **/
             static Token lambda_token() { return Token(tokentype::tk_lambda); }
+            static Token prompt_token() { return Token(tokentype::tk_prompt); }
             /** token representing keyword @c if **/
             static Token if_token() { return Token(tokentype::tk_if); }
             /** token representing keyword @c then **/
