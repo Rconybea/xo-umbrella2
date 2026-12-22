@@ -110,6 +110,22 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
+    TARGET xo-reader2-facetimpl-syntaxstatemachine-promptssm
+    FACET_PKG xo_reader2
+    INPUT idl/ISyntaxStateMachine_DPromptSsm.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-reader2-facetimpl-printable-promptssm
+    FACET_PKG xo_printable2
+    INPUT idl/IPrintable_DPromptSsm.json5
+)
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
     TARGET xo-reader2-facetimpl-syntaxstatemachine-parenssm
     FACET_PKG xo_reader2
     INPUT idl/ISyntaxStateMachine_DParenSsm.json5
