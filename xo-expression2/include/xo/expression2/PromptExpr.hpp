@@ -8,6 +8,6 @@
 #include "DPromptExpr.hpp"
 #include "prompt/IExpression_DPromptExpr.hpp"
 #include "prompt/IGCObject_DPromptExpr.hpp"
-//#include "prompt/IPrintable_DPromptExpr.hpp"
+#include "prompt/IPrintable_DPromptExpr.hpp"
 
 /* end PromptExpr.hpp */

@@ -6,9 +6,13 @@
 #include "PromptExpr.hpp"
 #include "exprtype.hpp"
 #include <xo/stringtable2/UniqueString.hpp>
+#include <xo/printable2/Printable.hpp>
 #include <xo/facet/FacetRegistry.hpp>
+#include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo::scm {
+    using xo::print::APrintable;
+    using xo::facet::FacetRegistry;
     using xo::reflect::TypeDescr;
     using xo::reflect::typeseq;
 
@@ -112,6 +116,35 @@ namespace xo::scm {
 
         gc.visit_child(reason, &prompt_name_);
         gc.visit_poly_child(reason, &body_);
+    }
+
+    void
+    DPromptExpr::pretty(xo::pp::PpSink & sink) const
+    {
+        /* named local: field() captures BY REFERENCE (pretty_struct.hpp).
+         * try_variant returns an empty obj<> when body_ is absent --
+         * make_empty() leaves it unset -- so this is a FIELD THAT MAY NOT
+         * EXIST, not a field with an empty value.  Same shape as
+         * DIfElseExpr::pretty()
+         */
+        auto body
+            = FacetRegistry::instance().try_variant<APrintable,
+                                                    AExpression>(body_);
+
+        /* the NAME renders as text, not as the DUniqueString pointer.  Passing
+         * prompt_name_ to field() directly prints a raw address -- measured --
+         * which is the defect xo-interpreter2/issues/01 is about.  DVariable
+         * and DTypename use this same quot(string_view) shape
+         */
+        const auto name = (prompt_name_
+                           ? std::string_view(*prompt_name_)
+                           : std::string_view(""));
+        const auto qname = xo::pp::quot(name);
+
+        sink.pretty_struct("DPromptExpr",
+                           xo::pp::field("typeref", typeref_),
+                           xo::pp::field("name", qname),
+                           xo::pp::field("body", body, bool(body)));
     }
 }
 

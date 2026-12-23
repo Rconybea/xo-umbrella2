@@ -76,7 +76,7 @@ namespace xo {
 
             FacetRegistry::register_impl<AExpression, DPromptExpr>();
             FacetRegistry::register_impl<AGCObject, DPromptExpr>();
-            //FacetRegistry::register_impl<APrintable, DPromptExpr>();
+            FacetRegistry::register_impl<APrintable, DPromptExpr>();
 
             FacetRegistry::register_impl<AExpression, DIfElseExpr>();
             FacetRegistry::register_impl<AGCObject, DIfElseExpr>();

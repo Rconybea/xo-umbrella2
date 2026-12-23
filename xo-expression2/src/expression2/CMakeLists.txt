@@ -50,6 +50,7 @@ set(SELF_SRCS
     DPromptExpr.cpp
     IExpression_DPromptExpr.cpp
     IGCObject_DPromptExpr.cpp
+    IPrintable_DPromptExpr.cpp
 
     DSequenceExpr.cpp
     IExpression_DSequenceExpr.cpp

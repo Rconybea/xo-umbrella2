@@ -70,6 +70,13 @@ namespace xo::scm {
         void assign_valuetype(TypeDescr td) noexcept;
 
         ///@}
+        /** @defgroup scm-promptexpr-printable-facet **/
+        ///@{
+
+        /** structured pretty-printing: render this prompt into @p sink **/
+        void pretty(xo::pp::PpSink & sink) const;
+
+        ///@}
         /** @defgroup scm-promptexpr-gcobject-facet **/
         ///@{
 
