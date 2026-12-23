@@ -502,7 +502,7 @@ namespace xo {
                       "   leftparen|leftbracket|leftbrace|string|f64|i64|bool>");
 
                 check("DExpectExprSsm.fff", DExpectExprSsm::_make(mm, false, false, false), 200,
-                      "<DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|lparen|lbrace|literal|var>");
+                      "<DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|prompt|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.fff", DExpectExprSsm::_make(mm, false, false, false), 30,
                       "<DExpectExprSsm\n"
@@ -510,10 +510,10 @@ namespace xo {
                       "  :cxl_on_rightbrace false\n"
                       "  :cxl_on_rightparen false\n"
                       "  :expect\n"
-                      "   if|lambda|lparen|lbrace|literal|var>");
+                      "   if|lambda|prompt|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.ttt", DExpectExprSsm::_make(mm, true, true, true), 200,
-                      "<DExpectExprSsm :allow_defs true :cxl_on_rightbrace true :cxl_on_rightparen true :expect def|if|lambda|lparen|lbrace|literal|var>");
+                      "<DExpectExprSsm :allow_defs true :cxl_on_rightbrace true :cxl_on_rightparen true :expect def|if|lambda|prompt|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.ttt", DExpectExprSsm::_make(mm, true, true, true), 30,
                       "<DExpectExprSsm\n"
@@ -521,7 +521,7 @@ namespace xo {
                       "  :cxl_on_rightbrace true\n"
                       "  :cxl_on_rightparen true\n"
                       "  :expect\n"
-                      "   def|if|lambda|lparen|lbrace|literal|var>");
+                      "   def|if|lambda|prompt|lparen|lbrace|literal|var>");
 
                 check("DSequenceSsm", DSequenceSsm::_make(mm, fx.expr_mm()), 200,
                       "<DSequenceSsm :seq_expr.size 0 :expect expr|semicolon|rightbrace>");

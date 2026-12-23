@@ -137,7 +137,8 @@ namespace xo {
         }
 
         void
-        DApplyExpr::visit_gco_children(VisitReason reason, obj<AGCObjectVisitor> gc) noexcept
+        DApplyExpr::visit_gco_children(VisitReason reason,
+                                       obj<AGCObjectVisitor> gc) noexcept
         {
             typeref_.visit_gco_children(reason, gc);
 

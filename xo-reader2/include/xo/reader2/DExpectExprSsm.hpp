@@ -129,6 +129,14 @@ namespace xo {
             void on_lambda_token(const Token & tk,
                                  ParserStateMachine * p_psm);
 
+            /** update state for this syntax on incoming prompt token @p tk,
+             *  overall parser state in @p p_psm
+             *
+             *  action: start nested prompt ssm
+             **/
+            void on_prompt_token(const Token & tk,
+                                 ParserStateMachine * p_psm);
+
             ///@}
             /** @defgroup scm-expectexpr-ssm-facet syntaxstatemachine facet methods **/
             ///@{

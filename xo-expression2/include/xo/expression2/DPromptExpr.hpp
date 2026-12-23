@@ -23,7 +23,7 @@ namespace xo::scm {
     class DPromptExpr {
     public:
         using AGCObjectVisitor = xo::mm::AGCObjectVisitor;
-        //using VisitReason = xo::mm::VisitReason;
+        using VisitReason = xo::mm::VisitReason;
         using AAllocator = xo::mm::AAllocator;
         using TypeDescr = xo::reflect::TypeDescr;
 
@@ -68,6 +68,14 @@ namespace xo::scm {
         TypeRef typeref() const noexcept;
         TypeDescr valuetype() const noexcept;
         void assign_valuetype(TypeDescr td) noexcept;
+
+        ///@}
+        /** @defgroup scm-promptexpr-gcobject-facet **/
+        ///@{
+
+        DPromptExpr * gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept;
+        void visit_gco_children(VisitReason reason,
+                                obj<AGCObjectVisitor> gc) noexcept;
 
         ///@}
 

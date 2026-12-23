@@ -10,6 +10,7 @@
 #include "ParserStack.hpp"
 #include "ParserStateMachine.hpp"
 #include "ProgressSsm.hpp"
+#include "PromptSsm.hpp"
 #include "QuoteSsm.hpp"
 #include "SyntaxStateMachine.hpp"
 #include "syntaxstatetype.hpp"
@@ -109,9 +110,9 @@ namespace xo {
         DExpectExprSsm::get_expect_str() const noexcept
         {
             if (allow_defs_) {
-                return "def|if|lambda|lparen|lbrace|literal|var";
+                return "def|if|lambda|prompt|lparen|lbrace|literal|var";
             } else {
-                return "if|lambda|lparen|lbrace|literal|var";
+                return "if|lambda|prompt|lparen|lbrace|literal|var";
             }
         }
 
@@ -174,6 +175,10 @@ namespace xo {
                 this->on_lambda_token(tk, p_psm);
                 return;
 
+            case tokentype::tk_prompt:
+                this->on_prompt_token(tk, p_psm);
+                return;
+
             // all the not-yet handled cases
             case tokentype::tk_invalid:
             case tokentype::tk_deftype:
@@ -199,7 +204,6 @@ namespace xo {
             case tokentype::tk_cmpeq:
             case tokentype::tk_cmpne:
             case tokentype::tk_type:
-            case tokentype::tk_prompt:
             case tokentype::tk_then:
             case tokentype::tk_else:
             case tokentype::tk_let:
@@ -517,6 +521,15 @@ namespace xo {
             (void)tk;
 
             DLambdaSsm::start(p_psm);
+        }
+
+        void
+        DExpectExprSsm::on_prompt_token(const Token & tk,
+                                        ParserStateMachine * p_psm)
+        {
+            (void)tk;
+
+            DPromptSsm::start(p_psm);
         }
 
         void

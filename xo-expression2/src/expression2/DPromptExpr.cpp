@@ -5,6 +5,7 @@
 
 #include "PromptExpr.hpp"
 #include "exprtype.hpp"
+#include <xo/stringtable2/UniqueString.hpp>
 #include <xo/facet/FacetRegistry.hpp>
 
 namespace xo::scm {
@@ -97,6 +98,21 @@ namespace xo::scm {
         typeref_.resolve(td);
     }
 
+    DPromptExpr *
+    DPromptExpr::gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept
+    {
+        return gc.std_move_for(this);
+    }
+
+    void
+    DPromptExpr::visit_gco_children(VisitReason reason,
+                                    obj<AGCObjectVisitor> gc) noexcept
+    {
+        typeref_.visit_gco_children(reason, gc);
+
+        gc.visit_child(reason, &prompt_name_);
+        gc.visit_poly_child(reason, &body_);
+    }
 }
 
 /* end DPromptExpr.cpp */
