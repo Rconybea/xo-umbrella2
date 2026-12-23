@@ -2221,6 +2221,97 @@ namespace xo {
                         c_debug_flag_v);
         }
 
+        /** negatives: a malformed prompt must produce a DIAGNOSTIC, not an
+         *  abort.  xo-expression2/issues/02 is a null-field abort in this
+         *  same family (a DTypename with a null type_), and DPromptExpr::make
+         *  documents that both its name and body may be nullptr -- so the
+         *  failure mode is worth pinning, not assumed.
+         **/
+        void
+        test_batch_prompt_no_name(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            fixture->parser_->begin_interactive_session();
+
+            /* def foo = prompt { 1; };   <- body where the name should be */
+            std::vector<Token> tk_v{
+                /* [0] */ Token::def_token(),
+                /* [1] */ Token::symbol_token("foo"),
+                /* [2] */ Token::singleassign_token(),
+                /* [3] */ Token::prompt_token(),
+                /* [4] */ Token::leftbrace_token(),
+                /* [5] */ Token::i64_token("1"),
+                /* [6] */ Token::semicolon_token(),
+                /* [7] */ Token::rightbrace_token(),
+                /* [8] */ Token::semicolon_token(),
+            };
+
+            std::string err_text;
+            const std::size_t i_err
+                = utest_first_error_index(fixture, tk_v, &err_text);
+
+            INFO(tostr(xtag("i_err", i_err), xtag("err", err_text)));
+
+            /* MEASURED, not predicted: the name slot rejects the brace, and
+             * the diagnostic names the machine that did it
+             */
+            REQUIRE(i_err == 4);
+            REQUIRE(err_text.find("DExpectSymbolSsm") != std::string::npos);
+            REQUIRE(err_text.find("symbol") != std::string::npos);
+        }
+
+        TEST_CASE("SchematikaParser-batch-prompt-no-name",
+                  "[reader2][SchematikaParser][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname, &test_batch_prompt_no_name, c_debug_flag_v);
+        }
+
+        void
+        test_batch_prompt_no_body(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            fixture->parser_->begin_interactive_session();
+
+            /* def foo = prompt k;   <- semicolon where the body should be */
+            std::vector<Token> tk_v{
+                /* [0] */ Token::def_token(),
+                /* [1] */ Token::symbol_token("foo"),
+                /* [2] */ Token::singleassign_token(),
+                /* [3] */ Token::prompt_token(),
+                /* [4] */ Token::symbol_token("k"),
+                /* [5] */ Token::semicolon_token(),
+            };
+
+            std::string err_text;
+            const std::size_t i_err
+                = utest_first_error_index(fixture, tk_v, &err_text);
+
+            INFO(tostr(xtag("i_err", i_err), xtag("err", err_text)));
+
+            /* MEASURED, not predicted: the body slot rejects the semicolon.
+             * The 'expecting' list names prompt itself, which is what
+             * DExpectExprSsm::get_expect_str() gained in step 2 -- a
+             * diagnostic that omits an accepted keyword misleads
+             */
+            REQUIRE(i_err == 5);
+            REQUIRE(err_text.find("DExpectExprSsm") != std::string::npos);
+            REQUIRE(err_text.find("prompt") != std::string::npos);
+        }
+
+        TEST_CASE("SchematikaParser-batch-prompt-no-body",
+                  "[reader2][SchematikaParser][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname, &test_batch_prompt_no_body, c_debug_flag_v);
+        }
+
     } /*namespace ut*/
 } /*namespace xo*/
 
