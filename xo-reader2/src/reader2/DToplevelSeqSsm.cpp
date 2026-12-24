@@ -10,6 +10,7 @@
 #include "IfElseSsm.hpp"
 #include "LambdaSsm.hpp"
 #include "ParenSsm.hpp"
+#include "PromptSsm.hpp"
 #include "ProgressSsm.hpp"
 #include "QuoteSsm.hpp"
 #include "VarRef.hpp"
@@ -300,10 +301,21 @@ namespace xo {
         DToplevelSeqSsm::on_prompt_token(const Token & tk,
                                          ParserStateMachine * p_psm)
         {
-            (void)tk;
-            (void)p_psm;
-
-            // DPromptSsm::start();
+            /* a prompt is an EXPRESSION -- its value is its body's -- so it
+             * follows on_if_token/on_lambda_token: interactive only.  See
+             * exprseqtype in the header for why batch refuses toplevel
+             * expressions
+             */
+            switch (seqtype_) {
+            case exprseqtype::toplevel_interactive:
+                DPromptSsm::start(p_psm);
+                return;
+            case exprseqtype::toplevel_batch:
+                break;
+            case exprseqtype::N:
+                assert(false); // unreachable
+                break;
+            }
 
             Super::on_token(tk, p_psm);
         }

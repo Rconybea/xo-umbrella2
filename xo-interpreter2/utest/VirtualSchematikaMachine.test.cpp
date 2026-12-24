@@ -338,6 +338,30 @@ namespace xo {
         }
 
         /* nested prompts: inner must restore the OUTER prompt, not clear it */
+        /* STATEMENT position, unparenthesised -- what a user actually types.
+         * Needs DToplevelSeqSsm::on_prompt_token wired; the interactive
+         * toplevel admits expressions, batch does not (see exprseqtype)
+         */
+        TEST_CASE("VirtualSchematikaMachine-prompt-toplevel", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 1);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt k { 1; }",
+                                  verify_fn);
+        }
+
         TEST_CASE("VirtualSchematikaMachine-prompt-nested", "[interpreter2][VSM][prompt]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();

@@ -16,24 +16,16 @@ namespace xo {
         /**
          * @text
          *
-         *   prompt name body-expr ;
-         *  ^      ^    ^         ^
-         *  |      |    |         pr_3
+         *   prompt name body-expr
+         *  ^      ^    ^        ^
+         *  |      |    |        pr_3 = (done)
          *  |      |    pr_2:expect_rhs_expression
          *  |      pr_1:expect_symbol
          *  pr_0
          *
          *  pr_0 --on_prompt_token()--> pr_1
          *  pr_1 --on_parsed_symbol()--> pr_2
-         *  pr_2 --on_parsed_expression()--> pr_3
-         *  pr_3 --on_semicolon_token()--> (done)
-         *
-         *  Note there is deliberately no on_leftbrace_token() here: the body
-         *  of `prompt k { .. }` is parsed by DExpectExprSsm, which consumes
-         *  the brace itself (DExpectExprSsm.cpp, tk_leftbrace).  Keeping the
-         *  brace out of this machine is what makes the body "a separately
-         *  parsed nested expression" -- see
-         *  .xo-backlog/delimited-continuations/spec.md, resolved question 1.
+         *  pr_2 --on_parsed_expression()--> pr_3, and pops: (done)
          *
          * @endtext
          **/

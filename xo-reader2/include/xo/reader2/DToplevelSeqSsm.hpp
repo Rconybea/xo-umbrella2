@@ -11,13 +11,16 @@
 
 namespace xo {
     namespace scm {
+        /** Identify owner of a top-level expression sequence:
+         *  interactive vs batch.
+         **/
         enum class exprseqtype {
             /** toplevel interactive sequence.
              *  allows: rvalue expressions
              **/
             toplevel_interactive,
-            /** toplevel non-interactive sequence.
-             *  allows:
+            /** toplevel batch sequence: a compilation unit.
+             *  allows: definitions only -- no bare rvalue expressions.
              **/
             toplevel_batch,
             /** counts number of valid enums **/
