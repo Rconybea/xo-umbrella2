@@ -33,6 +33,7 @@ set(SELF_SRCS
 
     DVsmPromptContFrame.cpp
     IGCObject_DVsmPromptContFrame.cpp
+    IPrintable_DVsmPromptContFrame.cpp
 
     DVsmSeqContFrame.cpp
     IGCObject_DVsmSeqContFrame.cpp

@@ -149,6 +149,14 @@ namespace xo {
             ok &= gc.install_type(impl_for<AGCObject, DBoolean>());
             ok &= gc.install_type(impl_for<AGCObject, DFloat>());
             ok &= gc.install_type(impl_for<AGCObject, DInteger>());
+            /* DString was registered for AGCObject but never installed here.
+             * install_type() is consulted only during a collection cycle, so
+             * the omission stayed invisible -- it asserts in
+             * GCObjectStore::lookup_type() when a collection runs with such
+             * an object live.  Every type that supports AGCObject must be
+             * installed (RC, designer, 2026-12-23)
+             */
+            ok &= gc.install_type(impl_for<AGCObject, DString>());
             ok &= gc.install_type(impl_for<AGCObject, DList>());
             ok &= gc.install_type(impl_for<AGCObject, DArray>());
             ok &= gc.install_type(impl_for<AGCObject, DDictionary>());

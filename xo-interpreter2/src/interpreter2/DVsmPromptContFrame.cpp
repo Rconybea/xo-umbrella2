@@ -7,7 +7,7 @@
 #include <xo/expression2/PromptExpr.hpp>
 
 // #include <xo/alloc2/Collector.hpp>
-// #include <xo/ppsink/pretty_struct.hpp> /* sink.pretty_struct(..), field(..) */
+#include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo::scm {
 
@@ -50,6 +50,28 @@ namespace xo::scm {
         gc.visit_child(reason, &prompt_name_);
         gc.visit_child(reason, &parent_stack_);
         gc.visit_child(reason, &parent_prompt_stack_);
+    }
+
+    void
+    DVsmPromptContFrame::pretty(xo::pp::PpSink & sink) const
+    {
+        /* the NAME renders as text, not as the DUniqueString pointer -- see
+         * DPromptExpr::pretty(), where passing the pointer to field() printed
+         * a raw address (the defect xo-interpreter2/issues/01 is about)
+         */
+        const auto name = (prompt_name_
+                           ? std::string_view(*prompt_name_)
+                           : std::string_view(""));
+        const auto qname = xo::pp::quot(name);
+
+        /* fields chosen to match DVsmSeqContFrame::pretty()'s economy: what
+         * identifies this frame, and where it resumes.  parent_stack_ is
+         * deliberately absent -- rendering it walks the whole stack, and
+         * execute_one() prints the stack on every step
+         */
+        sink.pretty_struct("DVsmPromptContFrame",
+                           xo::pp::field("name", qname),
+                           xo::pp::field("cont", cont_));
     }
 
 } /*namespace xo::scm*/

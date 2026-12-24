@@ -55,6 +55,13 @@ namespace xo::scm {
         VsmInstr cont() const noexcept { return cont_; }
 
         ///@}
+        /** @defgroup scm-vsmpromptcontframe-printable-facet printable facet **/
+        ///@{
+
+        /** structured pretty-printing: render into @p sink **/
+        void pretty(xo::pp::PpSink & sink) const;
+
+        ///@}
         /** @defgroup scm-vsmpromptcontframe-gcobject-facet gcobject facet **/
         ///@{
 

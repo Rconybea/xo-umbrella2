@@ -17,6 +17,7 @@
 #include "VsmPrimitives.hpp"
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
+#include "VsmPromptContFrame.hpp"
 #include <xo/printable2/detail/APrintable.hpp>
 #include <xo/facet/FacetRegistry.hpp>
 #include <xo/ppsink/scope.hpp>
@@ -66,6 +67,9 @@ namespace xo {
             FacetRegistry::register_impl<AGCObject, DVsmSeqContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmSeqContFrame>();
 
+            FacetRegistry::register_impl<AGCObject, DVsmPromptContFrame>();
+            FacetRegistry::register_impl<APrintable, DVsmPromptContFrame>();
+
             // LocalEnv (see xo-reader2/ for GlobalEnv)
 
             FacetRegistry::register_impl<AGCObject, DLocalEnv>();
@@ -112,9 +116,35 @@ namespace xo {
 
             bool ok = true;
 
+            /* every type that supports AGCObject must be installed here (RC,
+             * designer, 2026-12-23).  install_type() is consulted only during
+             * a collection cycle, so an omission is invisible until a
+             * collection runs with such an object live -- it then asserts in
+             * GCObjectStore::lookup_type().  Six were missing: DLocalEnv,
+             * DVsmApplyClosureFrame, DVsmIfElseContFrame, DVsmSeqContFrame,
+             * DVsmPromptContFrame and DPrimitive_gco_2_gco_gco.
+             *
+             * Keep this list in step with the register_impl<AGCObject,..>
+             * calls in register_facets() above -- the two must match.  To
+             * check, extract both name lists and diff them:
+             *
+             *   grep -oE 'register_impl<AGCObject, *D[A-Za-z_0-9]+' $S
+             *   grep -oE 'install_type.impl_for<AGCObject, *D[A-Za-z_0-9]+' $S
+             *
+             * note the 0-9 in those character classes: leaving it out hides
+             * DPrimitive_gco_2_gco_gco, which is how that one was missed on
+             * the first pass.
+             */
             ok &= gc.install_type(impl_for<AGCObject, DVsmApplyFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmEvalArgsFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmDefContFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DVsmApplyClosureFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DVsmIfElseContFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DVsmSeqContFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DVsmPromptContFrame>());
+
+            ok &= gc.install_type(impl_for<AGCObject, DLocalEnv>());
+            ok &= gc.install_type(impl_for<AGCObject, DPrimitive_gco_2_gco_gco>());
 
             ok &= gc.install_type(impl_for<AGCObject, DClosure>());
 

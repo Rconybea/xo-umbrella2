@@ -5,6 +5,7 @@
 
 #include "init_reactor2.hpp"
 #include "setup_reactor2.hpp"
+#include <xo/alloc2/CollectorTypeRegistry.hpp>
 #include <xo/stringtable2/init_stringtable2.hpp>
 #include <xo/reflect/init_reflect.hpp>
 #include <xo/subsys/Subsystem.hpp>
@@ -14,10 +15,13 @@ namespace xo {
     InitSubsys<S_reactor2_tag>::init()
     {
         using xo::process::SetupReactor2;
+        using xo::mm::CollectorTypeRegistry;
 
         /* placeholder -- expecting there to be non-trivial content soon */
 
         SetupReactor2::register_facets();
+
+        CollectorTypeRegistry::instance().register_types(&SetupReactor2::register_types);
 
     } /*init*/
 
