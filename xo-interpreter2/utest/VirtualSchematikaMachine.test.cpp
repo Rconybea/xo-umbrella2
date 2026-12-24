@@ -260,7 +260,7 @@ namespace xo {
         TEST_CASE("VirtualSchematikaMachine-arith2", "[interpreter2][VSM]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();
-            constexpr bool c_debug_flag = true;
+            constexpr bool c_debug_flag = false;
 
             auto verify_fn = [](const VsmResultExt & res) {
                 auto x = obj<AGCObject,DFloat>::from(*res.value());
@@ -313,6 +313,48 @@ namespace xo {
             vsm_std_utest_pattern(c_debug_flag,
                                   ArenaNameStr::from_cstr(testname.c_str()),
                                   "if 123 == 123 then \"equal\" else \"notequal\";",
+                                  verify_fn);
+        }
+
+        /* WIP .xo-backlog/delimited-continuations/issues/02 step 1 */
+        TEST_CASE("VirtualSchematikaMachine-prompt1", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = true;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 1);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "(prompt k { 1; });",
+                                  verify_fn);
+        }
+
+        /* nested prompts: inner must restore the OUTER prompt, not clear it */
+        TEST_CASE("VirtualSchematikaMachine-prompt-nested", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 2);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "(prompt a { (prompt b { 2; }); });",
                                   verify_fn);
         }
 

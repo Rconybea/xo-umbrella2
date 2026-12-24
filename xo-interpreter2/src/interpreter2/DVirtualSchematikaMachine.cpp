@@ -1002,6 +1002,7 @@ namespace xo {
             assert(frame);
 
             this->stack_ = frame->parent_stack();
+            this->prompt_stack_ = frame->parent_prompt_stack();
             this->pc_ = frame->cont();
             this->cont_ = VsmInstr::c_sentinel;
         }
