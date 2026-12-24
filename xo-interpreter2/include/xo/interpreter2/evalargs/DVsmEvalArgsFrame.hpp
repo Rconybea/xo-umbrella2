@@ -45,7 +45,6 @@ namespace xo {
             DVsmEvalArgsFrame * gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept;
             void visit_gco_children(VisitReason reason, obj<AGCObjectVisitor> gc) noexcept;
 
-
             /** structured pretty-printing: render into @p sink **/
             void pretty(xo::pp::PpSink & sink) const;
 

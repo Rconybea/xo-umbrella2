@@ -18,6 +18,7 @@
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
 #include "VsmPromptContFrame.hpp"
+#include "DelimitedContinuation.hpp"
 #include <xo/printable2/detail/APrintable.hpp>
 #include <xo/facet/FacetRegistry.hpp>
 #include <xo/ppsink/scope.hpp>
@@ -69,6 +70,9 @@ namespace xo {
 
             FacetRegistry::register_impl<AGCObject, DVsmPromptContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmPromptContFrame>();
+
+            FacetRegistry::register_impl<AGCObject, DDelimitedContinuation>();
+            FacetRegistry::register_impl<APrintable, DDelimitedContinuation>();
 
             // LocalEnv (see xo-reader2/ for GlobalEnv)
 
@@ -142,6 +146,7 @@ namespace xo {
             ok &= gc.install_type(impl_for<AGCObject, DVsmIfElseContFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmSeqContFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmPromptContFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DDelimitedContinuation>());
 
             ok &= gc.install_type(impl_for<AGCObject, DLocalEnv>());
             ok &= gc.install_type(impl_for<AGCObject, DPrimitive_gco_2_gco_gco>());

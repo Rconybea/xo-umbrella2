@@ -34,6 +34,9 @@ set(SELF_SRCS
     DVsmPromptContFrame.cpp
     IGCObject_DVsmPromptContFrame.cpp
     IPrintable_DVsmPromptContFrame.cpp
+    DDelimitedContinuation.cpp
+    IGCObject_DDelimitedContinuation.cpp
+    IPrintable_DDelimitedContinuation.cpp
 
     DVsmSeqContFrame.cpp
     IGCObject_DVsmSeqContFrame.cpp

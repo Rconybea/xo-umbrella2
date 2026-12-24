@@ -133,6 +133,22 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-gcobject-delimitedcontinuation
+    FACET_PKG xo_alloc2
+    INPUT idl/IGCObject_DDelimitedContinuation.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-printable-delimitedcontinuation
+    FACET_PKG xo_printable2
+    INPUT idl/IPrintable_DDelimitedContinuation.json5
+)
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
     TARGET xo-interpreter2-facetimpl-gcobject-vsmseqcontframe
     FACET_PKG xo_alloc2
     INPUT idl/IGCObject_DVsmSeqContFrame.json5
