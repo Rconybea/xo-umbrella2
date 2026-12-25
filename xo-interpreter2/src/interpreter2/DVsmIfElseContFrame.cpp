@@ -3,11 +3,12 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "ifelse/DVsmIfElseContFrame.hpp"
+#include "VsmIfElseContFrame.hpp"
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo {
     using xo::pp::field;
+    using xo::mm::AGCObject;
     namespace scm {
 
         DVsmIfElseContFrame::DVsmIfElseContFrame(obj<AGCObject> parent,
@@ -19,14 +20,23 @@ namespace xo {
         {}
 
         DVsmIfElseContFrame *
-        DVsmIfElseContFrame::make(obj<AAllocator> mm,
-                                    obj<AGCObject> parent,
-                                    VsmInstr cont,
-                                  DIfElseExpr * seq_expr)
+        DVsmIfElseContFrame::_make(obj<AAllocator> mm,
+                                   obj<AGCObject> parent,
+                                   VsmInstr cont,
+                                   DIfElseExpr * seq_expr)
         {
             void * mem = mm.alloc_for<DVsmIfElseContFrame>();
 
             return new (mem) DVsmIfElseContFrame(parent, cont, seq_expr);
+        }
+
+        // vsmframe facet
+
+        obj<AGCObject>
+        DVsmIfElseContFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                      obj<AGCObject> new_parent) const
+        {
+            return DVsmIfElseContFrame::make(mm, new_parent, cont_, ifelse_expr_);
         }
 
         // gcobject facet

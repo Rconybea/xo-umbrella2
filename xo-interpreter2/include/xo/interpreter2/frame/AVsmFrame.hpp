@@ -29,22 +29,7 @@ using Copaque = const void *;
 using Opaque = void *;
 
 /**
-A frame on the schematika VM's stack.
-
-Two capabilities, both needed to capture a delimited continuation
-(.xo-backlog/delimited-continuations/issues/03):
-
-1. the chain can be WALKED uniformly.  The concrete frames spell their
-   parent link inconsistently -- most have parent(), DVsmPromptContFrame
-   has parent_stack(), and DVsmEvalArgsFrame::parent() returns a
-   concrete DVsmApplyFrame* -- so a generic walk needs one name here.
-
-2. a frame can be SHALLOW-COPIED with a new parent.  This is NOT the
-   AGCObject api: gco_shallow_move() std::move()s its source, and some
-   gc-aware types are movable but not copyable, so copyability is a
-   distinct capability belonging to a distinct facet.  Implementing
-   AVsmFrame is therefore the statement 'this type may appear in a
-   captured continuation'.
+Common API for Schematika stack frames.
 **/
 class AVsmFrame : public xo::facet::ATop {
 public:
@@ -65,16 +50,10 @@ public:
     ///@{
     // const methods
     /* _has_null_vptr(), _typeseq(), _drop(): inherited from xo::facet::ATop */
-    /** the frame below this one, or an empty obj at the bottom of the chain **/
+    /** the frame below this one, or an empty fop at the bottom of the chain **/
     virtual obj<AGCObject> parent(Copaque data)  const  noexcept = 0;
-    /** copy this frame using memory from @p mm, with @p new_parent as the
-copy's parent link.
-
-Re-linking is folded into the copy deliberately: a copied chain whose
-frames still point at the originals is useless, so there is no window
-in which a copy carries a stale parent, and frames gain no
-general-purpose parent mutator.  Copy from the delimiter outward, each
-copy taking the previous copy as its parent. **/
+    /** copy this frame using memory from @p mm, but use @p new_parent as the
+copy's parent link. **/
     virtual obj<AGCObject> shallow_copy_with_parent(Copaque data, obj<AAllocator> mm, obj<AGCObject> new_parent)  const = 0;
 
     // nonconst methods

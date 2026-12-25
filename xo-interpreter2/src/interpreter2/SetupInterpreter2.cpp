@@ -14,6 +14,7 @@
 #include "VsmDefContFrame.hpp"
 #include "VsmEvalArgsFrame.hpp"
 #include "VsmIfElseContFrame.hpp"
+#include "VsmFrame.hpp"
 #include "VsmPrimitives.hpp"
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
@@ -31,6 +32,7 @@ namespace xo {
     using xo::mm::AAllocator;
     using xo::mm::AGCObject;
     using xo::print::APrintable;
+    using xo::scm::AVsmFrame;
     using xo::facet::FacetRegistry;
     using xo::facet::impl_for;
     using xo::reflect::typeseq;
@@ -64,6 +66,7 @@ namespace xo {
 
             FacetRegistry::register_impl<AGCObject, DVsmIfElseContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmIfElseContFrame>();
+            FacetRegistry::register_impl<AVsmFrame, DVsmIfElseContFrame>();
 
             FacetRegistry::register_impl<AGCObject, DVsmSeqContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmSeqContFrame>();

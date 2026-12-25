@@ -142,6 +142,15 @@ xo_add_genfacet(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-vsmframe-vsmifelsecontframe
+    FACET_PKG xo_interpreter2
+    INPUT idl/IVsmFrame_DVsmIfElseContFrame.json5
+)
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
     TARGET xo-interpreter2-facetimpl-gcobject-delimitedcontinuation
     FACET_PKG xo_alloc2
     INPUT idl/IGCObject_DDelimitedContinuation.json5

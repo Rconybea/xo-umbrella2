@@ -248,8 +248,8 @@ namespace xo {
                 obj<APrintable,DVsmDefContFrame> defcont
                     (DVsmDefContFrame::make(mm, no_parent,
                                             VsmInstr::c_def_cont, nullptr));
-                obj<APrintable,DVsmIfElseContFrame> ifelsecont
-                    (DVsmIfElseContFrame::make(mm, no_parent,
+                auto ifelsecont
+                    (DVsmIfElseContFrame::make<APrintable>(mm, no_parent,
                                                VsmInstr::c_ifelse_cont, nullptr));
                 obj<APrintable,DVsmSeqContFrame> seqcont
                     (DVsmSeqContFrame::make(mm, no_parent,

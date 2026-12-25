@@ -30,6 +30,7 @@ set(SELF_SRCS
     DVsmIfElseContFrame.cpp
     IGCObject_DVsmIfElseContFrame.cpp
     IPrintable_DVsmIfElseContFrame.cpp
+    IVsmFrame_DVsmIfElseContFrame.cpp
 
     DVsmPromptContFrame.cpp
     IGCObject_DVsmPromptContFrame.cpp
@@ -53,6 +54,7 @@ set(SELF_SRCS
     DVsmRcx.cpp
     IRuntimeContext_DVsmRcx.cpp
 
+    IVsmFrame_Any.cpp
     VsmInstr.cpp
     )
 

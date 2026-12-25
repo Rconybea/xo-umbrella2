@@ -29,10 +29,19 @@ namespace xo {
                                 DIfElseExpr * ifelse_expr);
 
             /** create instance using memory from allocator @p mm **/
-            static DVsmIfElseContFrame * make(obj<AAllocator> mm,
-                                              obj<AGCObject> parent,
-                                              VsmInstr cont,
-                                              DIfElseExpr * ifelse_expr);
+            static DVsmIfElseContFrame * _make(obj<AAllocator> mm,
+                                               obj<AGCObject> parent,
+                                               VsmInstr cont,
+                                               DIfElseExpr * ifelse_expr);
+
+            /** create instance using memory from allocator @p mm **/
+            template <typename Facet = AGCObject>
+            static obj<Facet,DVsmIfElseContFrame> make(obj<AAllocator> mm,
+                                                       obj<AGCObject> parent,
+                                                       VsmInstr cont,
+                                                       DIfElseExpr * ifelse_expr) {
+                return obj<Facet,DVsmIfElseContFrame>(_make(mm, parent, cont, ifelse_expr));
+            }
 
             ///@}
             /** @defgroup scm-vsmevalsequenceframe-access-methods access methods **/
@@ -45,6 +54,18 @@ namespace xo {
             ///@}
             /** @defgroup scm-vsmevalsequenceframe-general-methods general methods **/
             ///@{
+
+            ///@}
+            /** @defgroup scm-vsmifelsecontframe-vsmframe-facet vsmframe facet **/
+            ///@{
+
+            /* note: parent() above already serves AVsmFrame::parent() */
+
+            /** copy this frame from @p mm, with @p new_parent as the copy's
+             *  parent link.  See AVsmFrame
+             **/
+            obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                    obj<AGCObject> new_parent) const;
 
             ///@}
             /** @defgroup scm-vsmevalsequenceframe-gcobject-facet gcobject facet **/
