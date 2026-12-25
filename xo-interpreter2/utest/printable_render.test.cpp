@@ -475,11 +475,11 @@ namespace xo {
 
                 DLocalEnv * env = DLocalEnv::_make(mm, nullptr, symtab, args);
 
-                obj<APrintable,DVsmApplyClosureFrame> with_env
-                    (DVsmApplyClosureFrame::make(mm, no_parent,
+                auto with_env
+                    (DVsmApplyClosureFrame::make<APrintable>(mm, no_parent,
                                                  VsmInstr::c_apply_cont, env));
-                obj<APrintable,DVsmApplyClosureFrame> null_env
-                    (DVsmApplyClosureFrame::make(mm, no_parent,
+                auto null_env
+                    (DVsmApplyClosureFrame::make<APrintable>(mm, no_parent,
                                                  VsmInstr::c_apply_cont, nullptr));
 
                 check("env", with_env, 200,

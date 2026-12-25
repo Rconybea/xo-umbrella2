@@ -30,10 +30,19 @@ namespace xo {
                                   DLocalEnv * env);
 
             /** create instance, using memory from @p mm **/
-            static DVsmApplyClosureFrame * make(obj<AAllocator> mm,
-                                                obj<AGCObject> parent,
-                                                VsmInstr cont,
-                                                DLocalEnv * env);
+            static DVsmApplyClosureFrame * _make(obj<AAllocator> mm,
+                                                 obj<AGCObject> parent,
+                                                 VsmInstr cont,
+                                                 DLocalEnv * env);
+
+            /** create instance, using memory from @p mm **/
+            template <typename Facet = AGCObject>
+            static obj<Facet,DVsmApplyClosureFrame> make(obj<AAllocator> mm,
+                                                         obj<AGCObject> parent,
+                                                         VsmInstr cont,
+                                                         DLocalEnv * env) {
+                return obj<Facet,DVsmApplyClosureFrame>(_make(mm, parent, cont, env));
+            }
 
             obj<AGCObject> parent() const { return stack_; }
             VsmInstr cont() const { return cont_; }
@@ -41,6 +50,12 @@ namespace xo {
 
             /** gcobject facet **/
             std::size_t shallow_size() const noexcept;
+            /** copy this frame from @p mm, with @p new_parent as the copy's
+             *  parent link.  See AVsmFrame
+             **/
+            obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                    obj<AGCObject> new_parent) const;
+
             DVsmApplyClosureFrame * gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept;
             void visit_gco_children(VisitReason reason, obj<AGCObjectVisitor> gc) noexcept;
 

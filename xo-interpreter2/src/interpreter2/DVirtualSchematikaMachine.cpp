@@ -764,12 +764,11 @@ namespace xo {
                 // since continuation will restore on top of them
                 // frame top stackframe anyway
             } else {
-                obj<AGCObject,
-                    DVsmApplyClosureFrame> frame(
-                        DVsmApplyClosureFrame::make(mm_.to_op(),
-                                                    stack_,
-                                                    cont_,
-                                                    local_env_.data()));
+                auto frame
+                    = DVsmApplyClosureFrame::make(mm_.to_op(),
+                                                  stack_,
+                                                  cont_,
+                                                  local_env_.data());
 
                 // push frame w/ saved vsm registers
                 this->stack_ = frame;

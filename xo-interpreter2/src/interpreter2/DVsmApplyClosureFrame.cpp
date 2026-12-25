@@ -3,7 +3,7 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "apply/DVsmApplyClosureFrame.hpp"
+#include "VsmApplyClosureFrame.hpp"
 #include "LocalEnv.hpp"
 #include <xo/printable2/Printable.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
@@ -13,6 +13,7 @@ namespace xo {
     using xo::mm::AGCObject;
     using xo::reflect::typeseq;
     using xo::pp::field;
+    using xo::mm::AGCObject;
 
     namespace scm {
 
@@ -25,7 +26,7 @@ namespace xo {
         {}
 
         DVsmApplyClosureFrame *
-        DVsmApplyClosureFrame::make(obj<AAllocator> mm,
+        DVsmApplyClosureFrame::_make(obj<AAllocator> mm,
                                     obj<AGCObject> stack,
                                     VsmInstr cont,
                                     DLocalEnv * local_env)
@@ -34,6 +35,13 @@ namespace xo {
                                   sizeof(DVsmApplyClosureFrame));
 
             return new (mem) DVsmApplyClosureFrame(stack, cont, local_env);
+        }
+
+        obj<AGCObject>
+        DVsmApplyClosureFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                        obj<AGCObject> new_parent) const
+        {
+            return DVsmApplyClosureFrame::make(mm, new_parent, cont_, local_env_);
         }
 
         DVsmApplyClosureFrame *
