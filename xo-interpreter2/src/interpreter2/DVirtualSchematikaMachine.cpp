@@ -661,12 +661,12 @@ namespace xo {
 
             auto prompt_expr = obj<AExpression,DPromptExpr>::from(expr_);
 
-            obj<AGCObject,DVsmPromptContFrame> prompt_frame
-                (DVsmPromptContFrame::make(mm_.to_op(),
-                                           prompt_expr->name(),
-                                           this->stack_,
-                                           this->prompt_stack_,
-                                           this->cont_));
+            auto prompt_frame
+                = DVsmPromptContFrame::make(mm_.to_op(),
+                                            prompt_expr->name(),
+                                            this->stack_,
+                                            this->prompt_stack_,
+                                            this->cont_);
 
             this->stack_ = prompt_frame;
             this->prompt_stack_ = prompt_frame.data();

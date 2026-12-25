@@ -10,6 +10,7 @@
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo::scm {
+    using xo::mm::AGCObject;
 
     DVsmPromptContFrame::DVsmPromptContFrame(const DUniqueString * prompt_name,
                                              obj<AGCObject> parent_stack,
@@ -22,7 +23,7 @@ namespace xo::scm {
     {}
 
     DVsmPromptContFrame *
-    DVsmPromptContFrame::make(obj<AAllocator> mm,
+    DVsmPromptContFrame::_make(obj<AAllocator> mm,
                               const DUniqueString * prompt_name,
                               obj<AGCObject> parent_stack,
                               DVsmPromptContFrame * parent_prompt_stack,
@@ -36,6 +37,15 @@ namespace xo::scm {
     }
 
     // gcobject facet
+
+    obj<AGCObject>
+    DVsmPromptContFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                  obj<AGCObject> new_parent) const
+    {
+        return DVsmPromptContFrame::make(mm, prompt_name_, new_parent,
+                                         nullptr /*parent_prompt_stack: see header*/,
+                                         cont_);
+    }
 
     DVsmPromptContFrame *
     DVsmPromptContFrame::gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept

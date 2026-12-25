@@ -182,6 +182,13 @@ xo_add_genfacetimpl(
     INPUT idl/IVsmFrame_DVsmEvalArgsFrame.json5
 )
 
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-vsmframe-vsmpromptcontframe
+    FACET_PKG xo_interpreter2
+    INPUT idl/IVsmFrame_DVsmPromptContFrame.json5
+)
+
 # ----------------------------------------------------------------
 
 # note: manual target; generated code committed to git

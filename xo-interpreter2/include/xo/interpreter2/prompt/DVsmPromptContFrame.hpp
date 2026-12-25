@@ -39,11 +39,22 @@ namespace xo::scm {
                             VsmInstr cont);
 
         /** create instance using memory from allocator @p mm **/
-        static DVsmPromptContFrame * make(obj<AAllocator> mm,
-                                          const DUniqueString * prompt_name,
-                                          obj<AGCObject> parent_stack,
-                                          DVsmPromptContFrame * parent_prompt_stack,
-                                          VsmInstr cont);
+        static DVsmPromptContFrame * _make(obj<AAllocator> mm,
+                                           const DUniqueString * prompt_name,
+                                           obj<AGCObject> parent_stack,
+                                           DVsmPromptContFrame * parent_prompt_stack,
+                                           VsmInstr cont);
+
+        /** create instance using memory from allocator @p mm **/
+        template <typename Facet = AGCObject>
+        static obj<Facet,DVsmPromptContFrame> make(obj<AAllocator> mm,
+                                                   const DUniqueString * prompt_name,
+                                                   obj<AGCObject> parent_stack,
+                                                   DVsmPromptContFrame * parent_prompt_stack,
+                                                   VsmInstr cont) {
+            return obj<Facet,DVsmPromptContFrame>(_make(mm, prompt_name, parent_stack,
+                                                        parent_prompt_stack, cont));
+        }
 
         ///@}
         /** @defgroup scm-vsmpromptcontframe-access-methods access methods **/
@@ -53,6 +64,31 @@ namespace xo::scm {
         obj<AGCObject> parent_stack() const noexcept { return parent_stack_; }
         DVsmPromptContFrame * parent_prompt_stack() const noexcept { return parent_prompt_stack_; }
         VsmInstr cont() const noexcept { return cont_; }
+
+        /** AVsmFrame::parent(): the stack chain, not the prompt chain **/
+        obj<AGCObject> parent() const noexcept { return parent_stack_; }
+
+        ///@}
+        /** @defgroup scm-vsmpromptcontframe-general-methods general methods **/
+        ///@{
+
+        /** set the prompt chain link on a COPY, during continuation splice **/
+        void assign_parent_prompt_stack(DVsmPromptContFrame * x) noexcept {
+            this->parent_prompt_stack_ = x;
+        }
+
+        ///@}
+        /** @defgroup scm-vsmpromptcontframe-vsmframe-facet vsmframe facet **/
+        ///@{
+
+        /** copy this frame from @p mm, with @p new_parent as the copy's
+         *  parent link.  See AVsmFrame.
+         *
+         *  Does not copy parent_prompt_stack_, since in practice that value have
+         *  to be patched to point at copied chain of stack frames.
+         **/
+        obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                obj<AGCObject> new_parent) const;
 
         ///@}
         /** @defgroup scm-vsmpromptcontframe-printable-facet printable facet **/
