@@ -26,7 +26,7 @@ namespace xo {
              * old_cont   = [xfer to called function]
              *
              **/
-            DVsmEvalArgsFrame(DVsmApplyFrame * parent,
+            DVsmEvalArgsFrame(DVsmApplyFrame * parent_apply,
                               VsmInstr cont,
                               DApplyExpr * apply_expr);
 
@@ -35,7 +35,7 @@ namespace xo {
                                             VsmInstr old_cont,
                                             DApplyExpr * apply_expr);
 
-            DVsmApplyFrame * parent() const noexcept { return parent_; }
+            DVsmApplyFrame * parent_apply() const noexcept { return parent_apply_; }
             VsmInstr cont() const noexcept { return cont_; }
             const DApplyExpr * apply_expr() const noexcept { return apply_expr_;  }
             int32_t i_arg() const noexcept { return i_arg_; }
@@ -50,7 +50,7 @@ namespace xo {
 
         protected:
             /** parent stack frame **/
-            DVsmApplyFrame * parent_ = nullptr;
+            DVsmApplyFrame * parent_apply_ = nullptr;
             /** continuation after eval args completed (always VsmInstr::c_apply) **/
             VsmInstr cont_;
 

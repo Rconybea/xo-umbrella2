@@ -15,10 +15,10 @@ namespace xo {
 
         // ----- VsmEvalArgsFrame -----
 
-        DVsmEvalArgsFrame::DVsmEvalArgsFrame(DVsmApplyFrame * parent,
+        DVsmEvalArgsFrame::DVsmEvalArgsFrame(DVsmApplyFrame * parent_apply,
                                              VsmInstr cont,
                                              DApplyExpr * apply_expr)
-        : parent_{parent},
+        : parent_apply_{parent_apply},
           cont_{cont},
           apply_expr_{apply_expr}
         {}
@@ -51,7 +51,7 @@ namespace xo {
         DVsmEvalArgsFrame::visit_gco_children(VisitReason reason,
                                               obj<AGCObjectVisitor> gc) noexcept
         {
-            gc.visit_child(reason, &parent_);
+            gc.visit_child(reason, &parent_apply_);
             gc.visit_child(reason, &apply_expr_);
         }
 

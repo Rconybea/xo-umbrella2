@@ -852,7 +852,7 @@ namespace xo {
 
             int32_t i_arg = evalargs_frame->i_arg();
 
-            DVsmApplyFrame * apply_frame = evalargs_frame->parent();
+            DVsmApplyFrame * apply_frame = evalargs_frame->parent_apply();
 
             const DApplyExpr * apply_expr
                 = evalargs_frame->apply_expr();
