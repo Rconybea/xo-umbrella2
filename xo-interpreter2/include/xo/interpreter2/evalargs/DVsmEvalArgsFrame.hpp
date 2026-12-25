@@ -28,14 +28,39 @@ namespace xo {
              **/
             DVsmEvalArgsFrame(DVsmApplyFrame * parent_apply,
                               VsmInstr cont,
-                              DApplyExpr * apply_expr);
+                              DApplyExpr * apply_expr,
+                              int32_t i_arg);
 
-            static DVsmEvalArgsFrame * make(obj<AAllocator> mm,
-                                            DVsmApplyFrame * apply_frame,
-                                            VsmInstr old_cont,
-                                            DApplyExpr * apply_expr);
+            static DVsmEvalArgsFrame * _make(obj<AAllocator> mm,
+                                             DVsmApplyFrame * apply_frame,
+                                             VsmInstr old_cont,
+                                             DApplyExpr * apply_expr,
+                                             int32_t i_arg);
+
+            /** typically want @p i_arg to be -1 for new frames **/
+            template <typename Facet = AGCObject>
+            static obj<Facet,DVsmEvalArgsFrame> make(obj<AAllocator> mm,
+                                                     DVsmApplyFrame * apply_frame,
+                                                     VsmInstr old_cont,
+                                                     DApplyExpr * apply_expr,
+                                                     int32_t i_arg) {
+                return obj<Facet,DVsmEvalArgsFrame>(_make(mm, apply_frame, old_cont,
+                                                          apply_expr, i_arg));
+            }
 
             DVsmApplyFrame * parent_apply() const noexcept { return parent_apply_; }
+
+            /** AVsmFrame::parent(): parent_apply_, widened **/
+            obj<AGCObject> parent() const noexcept;
+
+            /** copy this frame from @p mm, with @p new_parent as the copy's
+             *  parent link.  See AVsmFrame.
+             *
+             *  @p new_parent must be a DVsmApplyFrame -- an evalargs frame's
+             *  parent always is
+             **/
+            obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                    obj<AGCObject> new_parent) const;
             VsmInstr cont() const noexcept { return cont_; }
             const DApplyExpr * apply_expr() const noexcept { return apply_expr_;  }
             int32_t i_arg() const noexcept { return i_arg_; }

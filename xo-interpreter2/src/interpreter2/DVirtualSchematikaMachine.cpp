@@ -612,9 +612,8 @@ namespace xo {
                 = DVsmApplyFrame::_make(mm_.to_op(), stack_, cont_, args);
 
             auto evalargs_frame
-                = obj<AGCObject,DVsmEvalArgsFrame>
-                      (DVsmEvalArgsFrame::make(mm_.to_op(),
-                                               apply_frame, VsmInstr::c_apply, apply.data()));
+                = DVsmEvalArgsFrame::make(mm_.to_op(),
+                                          apply_frame, VsmInstr::c_apply, apply.data(), -1);
 
             this->stack_ = evalargs_frame;
 

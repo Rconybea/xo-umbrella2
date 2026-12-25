@@ -58,6 +58,7 @@ namespace xo {
 
             FacetRegistry::register_impl<AGCObject, DVsmEvalArgsFrame>();
             FacetRegistry::register_impl<APrintable, DVsmEvalArgsFrame>();
+            FacetRegistry::register_impl<AVsmFrame, DVsmEvalArgsFrame>();
 
             FacetRegistry::register_impl<AGCObject, DVsmApplyClosureFrame>();
             FacetRegistry::register_impl<APrintable, DVsmApplyClosureFrame>();

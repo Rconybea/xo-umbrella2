@@ -265,9 +265,11 @@ namespace xo {
                                             VsmInstr::c_apply, args);
 
                 obj<APrintable,DVsmApplyFrame> apply(af);
-                obj<APrintable,DVsmEvalArgsFrame> evalargs
-                    (DVsmEvalArgsFrame::make(mm, af,
-                                             VsmInstr::c_evalargs, nullptr));
+                auto evalargs
+                    (DVsmEvalArgsFrame::make<APrintable>(mm, af,
+                                                         VsmInstr::c_evalargs,
+                                                         nullptr,
+                                                         -1));
 
                 /* --- flat, margin 200 --- */
 

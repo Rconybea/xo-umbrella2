@@ -19,6 +19,7 @@ set(SELF_SRCS
     DVsmEvalArgsFrame.cpp
     IGCObject_DVsmEvalArgsFrame.cpp
     IPrintable_DVsmEvalArgsFrame.cpp
+    IVsmFrame_DVsmEvalArgsFrame.cpp
 
     DVsmApplyFrame.cpp
     IGCObject_DVsmApplyFrame.cpp
