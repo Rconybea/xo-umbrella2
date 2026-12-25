@@ -42,6 +42,7 @@ set(SELF_SRCS
     DVsmSeqContFrame.cpp
     IGCObject_DVsmSeqContFrame.cpp
     IPrintable_DVsmSeqContFrame.cpp
+    IVsmFrame_DVsmSeqContFrame.cpp
 
     DClosure.cpp
     IGCObject_DClosure.cpp

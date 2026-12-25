@@ -30,11 +30,21 @@ namespace xo {
                                   uint32_t i_seq);
 
             /** create instance using memory from allocator @p mm **/
-            static DVsmSeqContFrame * make(obj<AAllocator> mm,
-                                           obj<AGCObject> parent,
-                                           VsmInstr cont,
-                                           DSequenceExpr * seq_expr,
-                                           uint32_t i_seq);
+            static DVsmSeqContFrame * _make(obj<AAllocator> mm,
+                                            obj<AGCObject> parent,
+                                            VsmInstr cont,
+                                            DSequenceExpr * seq_expr,
+                                            uint32_t i_seq);
+
+            /** create instance using memory from allocator @p mm **/
+            template <typename Facet = AGCObject>
+            static obj<Facet,DVsmSeqContFrame> make(obj<AAllocator> mm,
+                                                    obj<AGCObject> parent,
+                                                    VsmInstr cont,
+                                                    DSequenceExpr * seq_expr,
+                                                    uint32_t i_seq) {
+                return obj<Facet,DVsmSeqContFrame>(_make(mm, parent, cont, seq_expr, i_seq));
+            }
 
             ///@}
             /** @defgroup scm-vsmevalsequenceframe-access-methods access methods **/
@@ -50,6 +60,18 @@ namespace xo {
             ///@{
 
             uint32_t incr_i_seq() noexcept { return ++(this->i_seq_); }
+
+            ///@}
+            /** @defgroup scm-vsmseqcontframe-vsmframe-facet vsmframe facet **/
+            ///@{
+
+            /* note: parent() above already serves AVsmFrame::parent() */
+
+            /** copy this frame from @p mm, with @p new_parent as the copy's
+             *  parent link.  See AVsmFrame
+             **/
+            obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                    obj<AGCObject> new_parent) const;
 
             ///@}
             /** @defgroup scm-vsmevalsequenceframe-gcobject-facet gcobject facet **/

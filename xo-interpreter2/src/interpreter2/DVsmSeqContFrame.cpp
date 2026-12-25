@@ -3,11 +3,13 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "sequence/DVsmSeqContFrame.hpp"
+#include "VsmSeqContFrame.hpp"
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo {
     using xo::pp::field;
+    using xo::mm::AGCObject;
+
     namespace scm {
 
         DVsmSeqContFrame::DVsmSeqContFrame(obj<AGCObject> parent,
@@ -21,7 +23,7 @@ namespace xo {
         {}
 
         DVsmSeqContFrame *
-        DVsmSeqContFrame::make(obj<AAllocator> mm,
+        DVsmSeqContFrame::_make(obj<AAllocator> mm,
                                     obj<AGCObject> parent,
                                     VsmInstr cont,
                                     DSequenceExpr * seq_expr,
@@ -30,6 +32,15 @@ namespace xo {
             void * mem = mm.alloc_for<DVsmSeqContFrame>();
 
             return new (mem) DVsmSeqContFrame(parent, cont, seq_expr, i_seq);
+        }
+
+        // vsmframe facet
+
+        obj<AGCObject>
+        DVsmSeqContFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                   obj<AGCObject> new_parent) const
+        {
+            return DVsmSeqContFrame::make(mm, new_parent, cont_, seq_expr_, i_seq_);
         }
 
         // gcobject facet

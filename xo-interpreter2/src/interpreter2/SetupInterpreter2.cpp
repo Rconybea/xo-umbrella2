@@ -70,6 +70,7 @@ namespace xo {
 
             FacetRegistry::register_impl<AGCObject, DVsmSeqContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmSeqContFrame>();
+            FacetRegistry::register_impl<AVsmFrame, DVsmSeqContFrame>();
 
             FacetRegistry::register_impl<AGCObject, DVsmPromptContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmPromptContFrame>();

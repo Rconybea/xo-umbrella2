@@ -709,12 +709,11 @@ namespace xo {
             }
 
             auto seqexpr_frame
-                = obj<AGCObject,DVsmSeqContFrame>
-                      (DVsmSeqContFrame::make(mm_.to_op(),
-                                              this->stack_ /*saved stack*/,
-                                              this->cont_ /*saved cont*/,
-                                              seq_expr.data() /*saved expr*/,
-                                              0 /*index of seq element*/));
+                = DVsmSeqContFrame::make(mm_.to_op(),
+                                         this->stack_ /*saved stack*/,
+                                         this->cont_ /*saved cont*/,
+                                         seq_expr.data() /*saved expr*/,
+                                         0 /*index of seq element*/);
 
             this->stack_ = seqexpr_frame;
 
