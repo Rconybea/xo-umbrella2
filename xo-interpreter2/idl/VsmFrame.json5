@@ -1,0 +1,54 @@
+{
+    mode: "facet",
+    output_cpp_dir: "src/interpreter2",
+    output_hpp_dir: "include/xo/interpreter2",
+    output_impl_subdir: "frame",
+    // includes in AVsmFrame.hpp
+    includes: [
+        "<xo/facet/alloc/AAllocator.hpp>",
+        "<xo/alloc2/GCObject.hpp>"
+    ],
+    // extra includes in VsmFrame.hpp, if any
+    user_hpp_includes: [],
+    namespace1: "xo",
+    namespace2: "scm",
+    pretext: [],
+    facet: "VsmFrame",
+    detail_subdir: "frame",
+    brief: "a VSM stack frame: walkable by its parent link, and shallow-copyable",
+    using_doxygen: true,
+    doc: [
+        "Common API for Schematika stack frames.",
+    ],
+    types: [
+        { name: "AGCObject", doc: [ "gc-aware object" ], definition: "xo::mm::AGCObject" },
+        { name: "AAllocator", doc: [ "allocator interface" ], definition: "xo::mm::AAllocator" },
+    ],
+    const_methods: [
+        {
+            name: "parent",
+            doc: ["the frame below this one, or an empty fop at the bottom of the chain"],
+            return_type: "obj<AGCObject>",
+            args: [],
+            const: true,
+            noexcept: true,
+            attributes: [],
+        },
+        {
+            name: "shallow_copy_with_parent",
+            doc: [
+                "copy this frame using memory from @p mm, but use @p new_parent as the",
+                "copy's parent link.",
+            ],
+            return_type: "obj<AGCObject>",
+            args: [
+                {type: "obj<AAllocator>", name: "mm"},
+                {type: "obj<AGCObject>", name: "new_parent"},
+            ],
+            const: true,
+            noexcept: false,
+            attributes: [],
+        },
+    ],
+    nonconst_methods: [],
+}

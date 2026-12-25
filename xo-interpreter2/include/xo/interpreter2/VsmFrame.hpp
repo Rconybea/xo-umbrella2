@@ -1,36 +1,22 @@
 /** @file VsmFrame.hpp
  *
- *  @author Roland Conybeare, Feb 2026
+ *  Generated automagically from ingredients:
+ *  1. code generator:
+ *       [xo-facet/codegen/genfacet]
+ *     arguments:
+ *       --input [idl/VsmFrame.json5]
+ *  2. jinja2 template for facet .hpp file:
+ *       [facet.hpp.j2]
+ *  3. idl for facet methods
+ *       [idl/VsmFrame.json5]
  **/
 
 #pragma once
 
-#include "VsmInstr.hpp"
-#include <xo/procedure2/Procedure.hpp>
-#include <xo/object2/DArray.hpp>
+#include "frame/AVsmFrame.hpp"
+#include "frame/IVsmFrame_Any.hpp"
+#include "frame/IVsmFrame_Xfer.hpp"
+#include "frame/RVsmFrame.hpp"
 
-namespace xo {
-    namespace scm {
-        class VsmFrame {
-        public:
-            using AGCObject = xo::mm::AGCObject;
-
-        public:
-            VsmFrame(obj<AGCObject> parent,
-                     VsmInstr cont) : parent_{parent}, cont_{cont} {}
-
-            //obj<AGCObject> parent() const noexcept { return parent_; }
-            obj<AGCObject> parent() const noexcept { return parent_; }
-            VsmInstr cont() const noexcept { return cont_; }
-
-        protected:
-            /** saved VSM stack; restore when this frame consumed **/
-            obj<AGCObject> parent_;
-            /** saved continuation; restore when this frame consumed **/
-            VsmInstr cont_;
-        };
-
-    }  /*namespace scm*/
-} /*namespace xo*/
 
 /* end VsmFrame.hpp */

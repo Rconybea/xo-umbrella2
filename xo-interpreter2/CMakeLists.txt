@@ -132,6 +132,15 @@ xo_add_genfacetimpl(
 # ----------------------------------------------------------------
 
 # note: manual target; generated code committed to git
+xo_add_genfacet(
+    TARGET xo-interpreter2-facet-vsmframe
+    FACET VsmFrame
+    INPUT idl/VsmFrame.json5
+    )
+
+# ----------------------------------------------------------------
+
+# note: manual target; generated code committed to git
 xo_add_genfacetimpl(
     TARGET xo-interpreter2-facetimpl-gcobject-delimitedcontinuation
     FACET_PKG xo_alloc2
