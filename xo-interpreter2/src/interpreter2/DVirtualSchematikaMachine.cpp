@@ -85,6 +85,93 @@ namespace xo {
 
                 return retval;
             }
+
+            /** result of @ref copy_frame_chain **/
+            struct FrameChainCopy {
+                /** innermost copy: the stack pointer to resume on **/
+                obj<AGCObject> head_;
+                /** innermost copied prompt frame, or the base prompt link when
+                 *  the copied span contains no prompt frame of its own
+                 **/
+                DVsmPromptContFrame * prompt_stack_ = nullptr;
+            };
+
+            /** Using memory from @p mm,
+             *  copy chain of VSM stack frames spanning [@p head, @p stop_at),
+             *  copies are faithful except that the outermost frame will use
+             *  @p new_parent as its parent link.
+             *  Similarly, outermost embedded prompt frame will use
+             *  @p new_parent_prompt_stack as its parent link.
+             *
+             *  Copy proceeds outermost-to-innermost,
+             *  since each copy needs its parent's copy to exist already.
+             *
+             *  Pass 1 records the chain in a scratch DArray.
+             *  Pass 2 scans the contents of the scratch array, but in reverse
+             *  order to parent links (i.e. outermost-to-innermost).
+             *
+             *  *Prompt frames* in the copy get their prompt links rebuilt over the
+             *  copies, starting from @p new_parent_prompt_stack.
+             *
+             *  The scratch array is an ordinary allocation,
+             *  so lands in gen0 to-space.
+             *
+             *  @p n_frame sizes the scratch array.  DArray capacity is fixed at
+             *  allocation, so an understated n_frame would silently truncate the
+             *  chain; both bounds are checked against the walk.
+             **/
+            FrameChainCopy
+            copy_frame_chain(obj<AAllocator> mm,
+                             obj<AGCObject> head,
+                             obj<AGCObject> stop_at,
+                             obj<AGCObject> new_parent,
+                             DVsmPromptContFrame * new_parent_prompt_stack,
+                             std::uint32_t n_frame)
+            {
+                DArray * scratch = DArray::_empty(mm, n_frame);
+
+                assert(scratch);
+
+                /* push to scratch in innermost-to-outermost order */
+
+                for (obj<AGCObject> frame = head;
+                     frame && (frame.opaque_data() != stop_at.opaque_data());
+                     frame = frame.to_facet<AVsmFrame>().parent())
+                {
+                    bool ok = scratch->push_back(mm, frame);
+                    (void)ok;
+
+                    assert(ok);
+                }
+
+                assert(scratch->size() == n_frame);
+
+                /* scratch contains frames [head, stop_at)
+                 * in innermost-to-outermost order.
+                 *
+                 * Next: copy stack frames + patch parent links,
+                 * in outermost-to-innermost order
+                 */
+
+                obj<AGCObject> s = new_parent;
+                DVsmPromptContFrame * p = new_parent_prompt_stack;
+
+                for (auto i = scratch->size(); i-- > 0; ) {
+                    /* */
+                    s = ((*scratch)[i].to_facet<AVsmFrame>()
+                                    .shallow_copy_with_parent(mm, s));
+
+                    /* if stack frame is a prompt frame, weave it into new
+                     * prompt stack.
+                     */
+                    if (auto pf = obj<AGCObject,DVsmPromptContFrame>::from(s)) {
+                        pf->assign_parent_prompt_stack(p);
+                        p = pf.data();
+                    }
+                }
+
+                return FrameChainCopy{s, p};
+            }
         }
 
         // NOTE: using heap here for {DX1Collector, DArena, DVsmRcx} instances
