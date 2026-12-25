@@ -4,8 +4,13 @@
  **/
 
 #include <xo/interpreter2/Closure.hpp>
+#include <xo/interpreter2/DelimitedContinuation.hpp>
 #include <xo/interpreter2/VirtualSchematikaMachine.hpp>
+#include <xo/interpreter2/VsmSeqContFrame.hpp>
 #include <xo/interpreter2/init_interpreter2.hpp>
+#include <xo/expression2/ApplyExpr.hpp>
+#include <xo/expression2/Constant.hpp>
+#include <xo/expression2/SequenceExpr.hpp>
 #include <xo/object2/Array.hpp>
 #include <xo/object2/Boolean.hpp>
 #include <xo/object2/Float.hpp>
@@ -27,6 +32,15 @@ namespace xo {
     using xo::scm::VsmConfig;
     using xo::scm::VsmResultExt;
     using xo::scm::DClosure;
+    using xo::scm::AExpression;
+    using xo::scm::DApplyExpr;
+    using xo::scm::DConstant;
+    using xo::scm::DDelimitedContinuation;
+    using xo::scm::DSequenceExpr;
+    using xo::scm::DVsmSeqContFrame;
+    using xo::scm::TypeRef;
+    using xo::scm::VsmInstr;
+    using xo::scm::VsmResult;
     using xo::scm::DString;
     using xo::scm::DUniqueString;  // aks Symbol in lisp
     using xo::scm::DList;
@@ -632,6 +646,133 @@ namespace xo {
                                   "report-memory-use();",
                                   verify_fn,
                                   VsmConfig().with_parser_debug_flag(c_debug_flag));
+        }
+        /* .xo-backlog/delimited-continuations/issues/03 step 4.
+         *
+         * No surface syntax reaches a continuation value until shift lands, so
+         * these build DDelimitedContinuation by hand and apply it through the
+         * ordinary apply path
+         */
+        namespace {
+            /** the vsm's value after applying @p k to @p arg **/
+            obj<AGCObject> apply_continuation(VsmFixture & fixture,
+                                              obj<AGCObject> k,
+                                              obj<AGCObject> arg)
+            {
+                auto mm = fixture.vsm_->allocator();
+
+                DApplyExpr * apply
+                    = DApplyExpr::scaffold(mm,
+                                           TypeRef(),
+                                           obj<AExpression>(DConstant::make(mm, k)),
+                                           1 /*n_args*/);
+
+                apply->assign_arg(0, obj<AExpression>(DConstant::make(mm, arg)));
+
+                const VsmResult & res
+                    = fixture.vsm_->start_eval(obj<AExpression>
+                                               (obj<AExpression,DApplyExpr>(apply)));
+
+                REQUIRE(res.is_value());
+
+                return res.value_ref();
+            }
+
+            /** @p x as a long, insisting that it is an integer **/
+            long require_integer(obj<AGCObject> x) {
+                auto n = obj<AGCObject,DInteger>::from(x);
+
+                REQUIRE(n);
+
+                return n->value();
+            }
+        } /*namespace*/
+
+        /* the empty continuation: prompt k { shift k }, where nothing follows
+         * the shift inside the body.  k v re-instates the delimiter, resumes
+         * with nothing to run, and so returns v to k's own caller -- which is
+         * what makes k behave as a function rather than as a jump
+         */
+        TEST_CASE("VsmDelimitedContinuation-empty", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            VsmFixture fixture(ArenaNameStr::from_cstr(testname.c_str()), c_debug_flag);
+            fixture.vsm_->begin_interactive_session();
+
+            auto mm = fixture.vsm_->allocator();
+
+            auto k = obj<AGCObject,DDelimitedContinuation>
+                (DDelimitedContinuation::make(mm,
+                                              fixture.vsm_->stringtable()->intern("k"),
+                                              obj<AGCObject>() /*template_stack*/,
+                                              nullptr /*template_prompt_stack*/,
+                                              VsmInstr::c_prompt_cont /*resume_pc*/,
+                                              VsmInstr::c_sentinel /*resume_cont*/,
+                                              0 /*n_frame*/));
+
+            REQUIRE(require_integer(apply_continuation(fixture, k,
+                                                       DInteger::box<AGCObject>(mm, 7)))
+                    == 7);
+
+            /* a continuation is a value: invoking it does not consume it */
+            REQUIRE(require_integer(apply_continuation(fixture, k,
+                                                       DInteger::box<AGCObject>(mm, 9)))
+                    == 9);
+        }
+
+        /* prompt k { shift k; 20; 30; }: the captured segment is the seq-cont
+         * frame for the rest of the body, so k v evaluates 20 then 30 and
+         * yields 30 for any v.
+         *
+         * _do_seq_cont_op mutates i_seq_ as it walks the sequence, which is
+         * what makes this the test for copy-not-share: a second invocation
+         * through a shared template would resume from a used-up index
+         */
+        TEST_CASE("VsmDelimitedContinuation-copies-template", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            VsmFixture fixture(ArenaNameStr::from_cstr(testname.c_str()), c_debug_flag);
+            fixture.vsm_->begin_interactive_session();
+
+            auto mm = fixture.vsm_->allocator();
+
+            DSequenceExpr * seq = DSequenceExpr::_make_empty(mm);
+            for (long i = 1; i <= 3; ++i) {
+                seq->push_back(mm,
+                               obj<AExpression>(DConstant::make(mm,
+                                                                DInteger::box<AGCObject>(mm, 10*i))));
+            }
+
+            auto template_frame
+                = DVsmSeqContFrame::make(mm,
+                                         obj<AGCObject>() /*parent: supplied by the splice*/,
+                                         VsmInstr::c_prompt_cont /*cont*/,
+                                         seq,
+                                         0 /*i_seq*/);
+
+            auto k = obj<AGCObject,DDelimitedContinuation>
+                (DDelimitedContinuation::make(mm,
+                                              fixture.vsm_->stringtable()->intern("k"),
+                                              template_frame,
+                                              nullptr /*template_prompt_stack*/,
+                                              VsmInstr::c_seq_cont /*resume_pc*/,
+                                              VsmInstr::c_sentinel /*resume_cont*/,
+                                              1 /*n_frame*/));
+
+            for (int i = 0; i < 2; ++i) {
+                INFO(xtag("i_invocation", i));
+
+                REQUIRE(require_integer(apply_continuation(fixture, k,
+                                                           DInteger::box<AGCObject>(mm, 0)))
+                        == 30);
+
+                /* execution ran through a copy; the template is as captured */
+                REQUIRE(template_frame->i_seq() == 0);
+            }
         }
     } /*namespace ut*/
 } /*namespace xo*/

@@ -239,6 +239,10 @@ namespace xo {
             void _do_call_closure_op();
             /** call primitive @ref fn_ with arguments @ref args_ **/
             void _do_call_primitive_op();
+            /** invoke delimited continuation @ref fn_ with the single
+             *  argument in @ref args_
+             **/
+            void _do_call_delim_cont_op();
 
             /** perform assignment after evaluating
              *  the rhs of a define-expr

@@ -5,6 +5,7 @@
 
 #include "VirtualSchematikaMachine.hpp"
 #include "Closure.hpp"
+#include "DelimitedContinuation.hpp"
 #include "DPrimitive_gco_2_gco_gco.hpp"
 #include "DPrimitive_gco_3_dict_string_gco.hpp"
 #include "VsmApplyClosureFrame.hpp"
@@ -818,15 +819,25 @@ namespace xo {
 
             // TODO: check argument types
 
-            auto closure = obj<AGCObject,DClosure>::from(fn_);
+            {
+                auto closure = obj<AGCObject,DClosure>::from(fn_);
 
-            if (closure) {
-                _do_call_closure_op();
-                return;
-            } else {
-                _do_call_primitive_op();
-                return;
+                if (closure) {
+                    _do_call_closure_op();
+                    return;
+                }
             }
+
+            {
+                auto delim = obj<AGCObject,DDelimitedContinuation>::from(fn_);
+
+                if (delim) {
+                    _do_call_delim_cont_op();
+                    return;
+                }
+            }
+
+            _do_call_primitive_op();
         }
 
         void
@@ -883,6 +894,64 @@ namespace xo {
             this->value_ = VsmResult(fn.apply_nocheck(rcx_.to_op(), args_.data()));
             this->pc_ = cont_;
             this->cont_ = VsmInstr::c_sentinel;
+        }
+
+        void
+        DVirtualSchematikaMachine::_do_call_delim_cont_op()
+        {
+            // control:
+            //   self -> resume_pc(k) -?-> _do_prompt_cont_op
+            //
+            // The resumed segment may itself invoke a continuation, in which
+            // case the "-?-> ..." suffix is usurped, exactly as for a prompt
+
+            // vsm:
+            //   pc:           apply
+            //   fn:           k = delimitedcontinuation{name=n, template=T}
+            //   args:         [v]
+            //   stack:        S
+            //   prompt_stack: PS
+            //   cont:         kc
+
+            auto k = obj<AGCObject,DDelimitedContinuation>::from(fn_);
+
+            assert(k);
+            assert(args_ && (args_->size() == 1));
+
+            // re-instate the delimiter, so that a normal return from the resumed
+            // segment lands in /this/ caller's continuation.  That is what makes
+            // k behave as
+            //   \v. prompt n { E[v] }
+            // rather than as a continuation that never comes back
+            auto delimiter
+                = DVsmPromptContFrame::make(mm_.to_op(),
+                                            k->prompt_name(),
+                                            this->stack_,
+                                            this->prompt_stack_,
+                                            this->cont_);
+
+            // execution runs through a copy: the template stays pristine, so that
+            // k can be invoked again.  See DDelimitedContinuation
+            auto copy = copy_frame_chain(mm_.to_op(),
+                                         k->template_stack(),
+                                         obj<AGCObject>() /*stop_at*/,
+                                         delimiter /*new_parent*/,
+                                         delimiter.data() /*new_parent_prompt_stack*/,
+                                         k->n_frame());
+
+            this->value_ = VsmResult(args_->at(0));
+            this->stack_ = copy.head_;
+            this->prompt_stack_ = copy.prompt_stack_;
+            this->pc_ = k->resume_pc();
+            this->cont_ = k->resume_cont();
+
+            // vsm:
+            //   pc:           resume_pc(k)
+            //   value:        v
+            //   stack:        S.d.T',  d = promptcont{S, PS, kc, n},
+            //                          T' = copy of T
+            //   prompt_stack: innermost prompt frame in T', else d
+            //   cont:         resume_cont(k)
         }
 
         void
@@ -946,8 +1015,9 @@ namespace xo {
             if (i_arg == -1) {
                 bool is_closure = obj<AGCObject,DClosure>::from(value);
                 bool is_native_fn = value.try_to_facet<AProcedure>();
+                bool is_continuation = obj<AGCObject,DDelimitedContinuation>::from(value);
 
-                if (is_native_fn || is_closure) {
+                if (is_native_fn || is_closure || is_continuation) {
                     apply_frame->assign_fn(value);
 
                     i_arg = evalargs_frame->increment_arg();
@@ -973,8 +1043,8 @@ namespace xo {
                         return;
                     }
                 } else {
-                    // error - function position must deliver something with AProcedure?
-                    // or DClosure, but we'll get to that.
+                    // error - function position must deliver something with AProcedure,
+                    // a DClosure, or a captured delimited continuation
 
                     log.retroactively_enable();
                     log("expected procedure in function position -> terminate");
