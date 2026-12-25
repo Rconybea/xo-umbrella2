@@ -23,6 +23,7 @@ set(SELF_SRCS
     DVsmApplyFrame.cpp
     IGCObject_DVsmApplyFrame.cpp
     IPrintable_DVsmApplyFrame.cpp
+    IVsmFrame_DVsmApplyFrame.cpp
 
     DVsmApplyClosureFrame.cpp
     IGCObject_DVsmApplyClosureFrame.cpp

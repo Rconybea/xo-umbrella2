@@ -8,5 +8,6 @@
 #include "apply/DVsmApplyFrame.hpp"
 #include "apply/IGCObject_DVsmApplyFrame.hpp"
 #include "apply/IPrintable_DVsmApplyFrame.hpp"
+#include "apply/IVsmFrame_DVsmApplyFrame.hpp"
 
 /* end VsmApplyFrame.hpp */

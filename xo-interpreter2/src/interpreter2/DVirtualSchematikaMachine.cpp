@@ -609,7 +609,7 @@ namespace xo {
             // TODO: check function signature
 
             DVsmApplyFrame * apply_frame
-                = DVsmApplyFrame::make(mm_.to_op(), stack_, cont_, args);
+                = DVsmApplyFrame::_make(mm_.to_op(), stack_, cont_, args);
 
             auto evalargs_frame
                 = obj<AGCObject,DVsmEvalArgsFrame>

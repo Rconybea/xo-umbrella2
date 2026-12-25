@@ -261,8 +261,8 @@ namespace xo {
                     args->push_back(mm, DInteger::box(mm, i));
 
                 DVsmApplyFrame * af
-                    = DVsmApplyFrame::make(mm, no_parent,
-                                           VsmInstr::c_apply, args);
+                    = DVsmApplyFrame::_make(mm, no_parent,
+                                            VsmInstr::c_apply, args);
 
                 obj<APrintable,DVsmApplyFrame> apply(af);
                 obj<APrintable,DVsmEvalArgsFrame> evalargs

@@ -3,12 +3,13 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "apply/DVsmApplyFrame.hpp"
+#include "VsmApplyFrame.hpp"
 #include <xo/object2/Array.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo {
     using xo::pp::field;
+    using xo::mm::AGCObject;
     using xo::facet::typeseq;
 
     namespace scm {
@@ -22,7 +23,7 @@ namespace xo {
         {}
 
         DVsmApplyFrame *
-        DVsmApplyFrame::make(obj<AAllocator> mm,
+        DVsmApplyFrame::_make(obj<AAllocator> mm,
                              obj<AGCObject> old_parent,
                              VsmInstr old_cont,
                              DArray * args)
@@ -39,6 +40,20 @@ namespace xo {
             assert(result);
 
             return result;
+        }
+
+        obj<AGCObject>
+        DVsmApplyFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                 obj<AGCObject> new_parent) const
+        {
+            /* fn_ is not a ctor argument -- it is assigned once the callee is
+             * known, so the copy has to carry it separately
+             */
+            auto copy = DVsmApplyFrame::make(mm, new_parent, cont_, args_);
+
+            copy->assign_fn(fn_);
+
+            return copy;
         }
 
         DVsmApplyFrame *
