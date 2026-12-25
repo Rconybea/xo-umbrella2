@@ -441,11 +441,10 @@ namespace xo {
                  * (to perform assignment)
                  */
                 auto defcont_frame
-                    = obj<AGCObject,DVsmDefContFrame>
-                          (DVsmDefContFrame::make(mm_.to_op(),
-                                                  this->stack_ /*saved stack*/,
-                                                  this->cont_ /*saved cont*/,
-                                                  def_expr.data() /*saved expr*/));
+                    = DVsmDefContFrame::make(mm_.to_op(),
+                                             this->stack_ /*saved stack*/,
+                                             this->cont_ /*saved cont*/,
+                                             def_expr.data() /*saved expr*/);
 
                 this->stack_ = defcont_frame;
 

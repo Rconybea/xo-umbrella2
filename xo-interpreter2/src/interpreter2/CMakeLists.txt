@@ -14,6 +14,7 @@ set(SELF_SRCS
     DVsmDefContFrame.cpp
     IGCObject_DVsmDefContFrame.cpp
     IPrintable_DVsmDefContFrame.cpp
+    IVsmFrame_DVsmDefContFrame.cpp
 
     DVsmEvalArgsFrame.cpp
     IGCObject_DVsmEvalArgsFrame.cpp

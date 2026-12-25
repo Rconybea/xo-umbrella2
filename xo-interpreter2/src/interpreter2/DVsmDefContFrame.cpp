@@ -3,13 +3,14 @@
  *  @author Roland Conybeare, Feb 2026
  **/
 
-#include "define/DVsmDefContFrame.hpp"
+#include "VsmDefContFrame.hpp"
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/alloc2/Collector.hpp>
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
 namespace xo {
     using xo::pp::field;
+    using xo::mm::AGCObject;
     namespace scm {
 
         DVsmDefContFrame::DVsmDefContFrame(obj<AGCObject> parent,
@@ -21,7 +22,7 @@ namespace xo {
         {}
 
         DVsmDefContFrame *
-        DVsmDefContFrame::make(obj<AAllocator> mm,
+        DVsmDefContFrame::_make(obj<AAllocator> mm,
                                obj<AGCObject> parent,
                                VsmInstr cont,
                                DDefineExpr * def_expr)
@@ -29,6 +30,13 @@ namespace xo {
             void * mem = mm.alloc_for<DVsmDefContFrame>();
 
             return new (mem) DVsmDefContFrame(parent, cont, def_expr);
+        }
+
+        obj<AGCObject>
+        DVsmDefContFrame::shallow_copy_with_parent(obj<AAllocator> mm,
+                                                   obj<AGCObject> new_parent) const
+        {
+            return DVsmDefContFrame::make(mm, new_parent, cont_, def_expr_);
         }
 
         // gcobject facet

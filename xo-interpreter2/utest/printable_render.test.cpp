@@ -245,8 +245,8 @@ namespace xo {
                 auto mm = fx.mm();
                 obj<AGCObject> no_parent;
 
-                obj<APrintable,DVsmDefContFrame> defcont
-                    (DVsmDefContFrame::make(mm, no_parent,
+                auto defcont
+                    (DVsmDefContFrame::make<APrintable>(mm, no_parent,
                                             VsmInstr::c_def_cont, nullptr));
                 auto ifelsecont
                     (DVsmIfElseContFrame::make<APrintable>(mm, no_parent,

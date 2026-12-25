@@ -29,10 +29,19 @@ namespace xo {
                              DDefineExpr * def_expr);
 
             /** create instance using memory from allocator @p mm **/
-            static DVsmDefContFrame * make(obj<AAllocator> mm,
-                                           obj<AGCObject> parent_stack,
-                                           VsmInstr cont,
-                                           DDefineExpr * def_expr);
+            static DVsmDefContFrame * _make(obj<AAllocator> mm,
+                                            obj<AGCObject> parent_stack,
+                                            VsmInstr cont,
+                                            DDefineExpr * def_expr);
+
+            /** create instance using memory from allocator @p mm **/
+            template <typename Facet = AGCObject>
+            static obj<Facet,DVsmDefContFrame> make(obj<AAllocator> mm,
+                                                    obj<AGCObject> parent_stack,
+                                                    VsmInstr cont,
+                                                    DDefineExpr * def_expr) {
+                return obj<Facet,DVsmDefContFrame>(_make(mm, parent_stack, cont, def_expr));
+            }
 
             ///@}
             /** @defgroup scm-vsmdefcontframe-access-methods access methods **/
@@ -49,6 +58,12 @@ namespace xo {
             ///@}
             /** @defgroup scm-vsmdefcontframe-gcobject-facet gcobject facet **/
             ///@{
+
+            /** copy this frame from @p mm, with @p new_parent as the copy's
+             *  parent link.  See AVsmFrame
+             **/
+            obj<AGCObject> shallow_copy_with_parent(obj<AAllocator> mm,
+                                                    obj<AGCObject> new_parent) const;
 
             DVsmDefContFrame * gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept;
             void visit_gco_children(VisitReason reason, obj<AGCObjectVisitor> gc) noexcept;
