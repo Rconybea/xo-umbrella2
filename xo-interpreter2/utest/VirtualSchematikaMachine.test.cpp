@@ -11,6 +11,7 @@
 #include <xo/expression2/ApplyExpr.hpp>
 #include <xo/expression2/Constant.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
+#include <xo/expression2/ShiftExpr.hpp>
 #include <xo/object2/Array.hpp>
 #include <xo/object2/Boolean.hpp>
 #include <xo/object2/Float.hpp>
@@ -37,6 +38,7 @@ namespace xo {
     using xo::scm::DConstant;
     using xo::scm::DDelimitedContinuation;
     using xo::scm::DSequenceExpr;
+    using xo::scm::DShiftExpr;
     using xo::scm::DVsmSeqContFrame;
     using xo::scm::TypeRef;
     using xo::scm::VsmInstr;
@@ -773,6 +775,35 @@ namespace xo {
                 /* execution ran through a copy; the template is as captured */
                 REQUIRE(template_frame->i_seq() == 0);
             }
+        }
+        /* .xo-backlog/delimited-continuations/issues/04: DShiftExpr exists as a
+         * type so the parser and printers can be built against it; capture
+         * does not exist yet.  Evaluating one THROWS rather than aborting, so
+         * the diagnostic is catchable and this is assertable -- an abort next
+         * to a throw is the worse of the two, see
+         * .xo-backlog/xo-expression2/issues/02
+         */
+        TEST_CASE("VsmShiftExpr-eval-throws", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            VsmFixture fixture(ArenaNameStr::from_cstr(testname.c_str()), c_debug_flag);
+            fixture.vsm_->begin_interactive_session();
+
+            auto mm = fixture.vsm_->allocator();
+
+            auto shift_expr
+                = DShiftExpr::make(mm, fixture.vsm_->stringtable()->intern("k"));
+
+            REQUIRE(shift_expr.data());
+
+            /* the name reaches the diagnostic: a shift that cannot be
+             * evaluated should still say WHICH prompt it wanted
+             */
+            REQUIRE_THROWS_WITH(fixture.vsm_->start_eval(shift_expr),
+                                Catch::Contains("prompt_name")
+                                && Catch::Contains("not implemented"));
         }
     } /*namespace ut*/
 } /*namespace xo*/

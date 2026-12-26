@@ -46,6 +46,8 @@ namespace xo {
 
             /** mark named endpoint of a delimited continuation **/
             prompt,
+            /** capture the delimited continuation ending at a named prompt **/
+            shift,
 
             /** sequence **/
             sequence,
@@ -77,6 +79,7 @@ namespace xo {
             case exprtype::varref: return "varref";
             case exprtype::ifexpr: return "if_expr";
             case exprtype::prompt: return "prompt";
+            case exprtype::shift: return "shift";
             case exprtype::sequence: return "sequence";
 #ifdef NOT_YET
             case exprtype::convert: return "convert";

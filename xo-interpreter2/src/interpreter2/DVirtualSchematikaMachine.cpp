@@ -22,6 +22,7 @@
 #include <xo/expression2/LambdaExpr.hpp>
 #include <xo/expression2/PromptExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
+#include <xo/expression2/ShiftExpr.hpp>
 #include <xo/numeric/NumericDispatch.hpp>
 #include <xo/procedure2/Primitive_gco_0.hpp>
 #include <xo/procedure2/Primitive_gco_1_gco.hpp>
@@ -479,6 +480,9 @@ namespace xo {
             case exprtype::prompt:
                 _do_eval_prompt_op();
                 break;
+            case exprtype::shift:
+                _do_eval_shift_op();
+                break;
             case exprtype::sequence:
                 _do_eval_sequence_op();
                 break;
@@ -768,6 +772,29 @@ namespace xo {
             //   stack:        S.f,  f = promptcont{S, PS, k, e}
             //   prompt_stack: PS.f
             //   cont:         kprompt
+        }
+
+        void
+        DVirtualSchematikaMachine::_do_eval_shift_op()
+        {
+            /* the type exists so that the parser and the printers can be built
+             * against it; capture itself does not.  Throwing rather than
+             * asserting keeps this reportable and testable -- see
+             * .xo-backlog/xo-expression2/issues/02 on preferring the throw
+             */
+            auto shift_expr = obj<AExpression,DShiftExpr>::from(expr_);
+
+            assert(shift_expr);
+
+            const auto name = (shift_expr->name()
+                               ? std::string_view(*shift_expr->name())
+                               : std::string_view(""));
+
+            throw std::runtime_error
+                (tostr("DVirtualSchematikaMachine::_do_eval_shift_op"
+                       ": capture of a delimited continuation is not implemented",
+                       xtag("prompt_name", name),
+                       xtag("see", ".xo-backlog/delimited-continuations/issues/04")));
         }
 
         void

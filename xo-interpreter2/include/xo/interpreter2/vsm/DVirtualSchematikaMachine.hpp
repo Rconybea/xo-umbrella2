@@ -216,6 +216,12 @@ namespace xo {
              **/
             void _do_eval_prompt_op();
 
+            /** evaluate a shift expression.
+             *  THROWS: capture is not implemented --
+             *  .xo-backlog/delimited-continuations/issues/04
+             **/
+            void _do_eval_shift_op();
+
             /** evaluate a sequence expression
              *  Require:
              * - expression in @ref expr_
