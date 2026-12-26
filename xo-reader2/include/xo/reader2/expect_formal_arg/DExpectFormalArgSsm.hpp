@@ -78,6 +78,12 @@ namespace xo {
             void on_rightparen_token(const Token & tk,
                                      ParserStateMachine * p_psm);
 
+            /** update state on incoming comma token @p tk: completes an
+             *  unannotated formal that is not the last in the list
+             **/
+            void on_comma_token(const Token & tk,
+                                ParserStateMachine * p_psm);
+
             ///@}
             /** @defgroup scm-expectformalargssm-ssm-facet syntaxstatemachine facet methods **/
             ///@{

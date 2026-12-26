@@ -95,12 +95,16 @@ namespace xo {
             case tokentype::tk_rightparen:
                 this->on_rightparen_token(tk, p_psm);
                 return;
+            case tokentype::tk_comma:
+                this->on_comma_token(tk, p_psm);
+                return;
 
                 // all the not-yet-handled cases
             case tokentype::tk_leftparen:
             case tokentype::tk_lambda:
             case tokentype::tk_prompt:
             case tokentype::tk_capture:
+            case tokentype::tk_on:
             case tokentype::tk_def:
             case tokentype::tk_deftype:
             case tokentype::tk_if:
@@ -122,7 +126,6 @@ namespace xo {
             case tokentype::tk_cmple:
             case tokentype::tk_cmpge:
             case tokentype::tk_dot:
-            case tokentype::tk_comma:
             case tokentype::tk_doublecolon:
             case tokentype::tk_assign:
             case tokentype::tk_yields:
@@ -169,6 +172,29 @@ namespace xo {
             if (fstate_ == formalstatetype::formal_1) {
                 // formal with no type annotation
 
+                assert(name_);
+
+                p_psm->pop_ssm();
+                p_psm->on_parsed_formal_with_token(name_, nullptr, tk);
+
+                return;
+            }
+
+            Super::on_token(tk, p_psm);
+        }
+
+        void
+        DExpectFormalArgSsm::on_comma_token(const Token & tk,
+                                            ParserStateMachine * p_psm)
+        {
+            if (fstate_ == formalstatetype::formal_1) {
+                /* an unannotated formal that is NOT last: `lambda (a, b)`.
+                 * Identical to on_rightparen_token -- the arglist re-dispatches
+                 * the token and starts the next formal.  Without this arm the
+                 * comma fell through to the error path, so a lambda with two
+                 * or more unannotated formals did not parse at all
+                 * (.xo-backlog/xo-reader2/issues/NN)
+                 */
                 assert(name_);
 
                 p_psm->pop_ssm();

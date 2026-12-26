@@ -13,6 +13,7 @@
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/expression2/IfElseExpr.hpp>
 #include <xo/expression2/PromptExpr.hpp>
+#include <xo/expression2/LambdaExpr.hpp>
 #include <xo/expression2/CaptureExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
 #include <xo/expression2/VarRef.hpp>
@@ -42,6 +43,7 @@ namespace xo {
     using xo::scm::DDefineExpr;
     using xo::scm::DIfElseExpr;
     using xo::scm::DPromptExpr;
+    using xo::scm::DLambdaExpr;
     using xo::scm::DCaptureExpr;
     using xo::scm::DSequenceExpr;
     using xo::scm::DApplyExpr;
@@ -2130,11 +2132,12 @@ namespace xo {
                 /* [2] */ Token::singleassign_token(),
                 /* [3] */ Token::prompt_token(),
                 /* [4] */ Token::symbol_token("k"),
-                /* [5] */ Token::leftbrace_token(),
-                /* [6] */ Token::i64_token("1"),
-                /* [7] */ Token::semicolon_token(),
-                /* [8] */ Token::rightbrace_token(),
-                /* [9] */ Token::semicolon_token(),
+                /* [5] */ Token::in(),
+                /* [6] */ Token::leftbrace_token(),
+                /* [7] */ Token::i64_token("1"),
+                /* [8] */ Token::semicolon_token(),
+                /* [9] */ Token::rightbrace_token(),
+                /* [10] */ Token::semicolon_token(),
             };
 
             utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
@@ -2193,14 +2196,15 @@ namespace xo {
                 /* [ 9] */ Token::leftbrace_token(),
                 /* [10] */ Token::prompt_token(),
                 /* [11] */ Token::symbol_token("k"),
-                /* [12] */ Token::leftbrace_token(),
-                /* [13] */ Token::symbol_token("x"),
-                /* [14] */ Token::plus_token(),
-                /* [15] */ Token::i64_token("1"),
-                /* [16] */ Token::semicolon_token(),
-                /* [17] */ Token::rightbrace_token(),
+                /* [12] */ Token::in(),
+                /* [13] */ Token::leftbrace_token(),
+                /* [14] */ Token::symbol_token("x"),
+                /* [15] */ Token::plus_token(),
+                /* [16] */ Token::i64_token("1"),
+                /* [17] */ Token::semicolon_token(),
                 /* [18] */ Token::rightbrace_token(),
-                /* [19] */ Token::semicolon_token(),
+                /* [19] */ Token::rightbrace_token(),
+                /* [20] */ Token::semicolon_token(),
             };
 
             utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
@@ -2297,14 +2301,14 @@ namespace xo {
 
             INFO(tostr(xtag("i_err", i_err), xtag("err", err_text)));
 
-            /* MEASURED, not predicted: the body slot rejects the semicolon.
-             * The 'expecting' list names prompt itself, which is what
-             * DExpectExprSsm::get_expect_str() gained in step 2 -- a
-             * diagnostic that omits an accepted keyword misleads
+            /* MEASURED, not predicted.  Since issues/08 the prompt itself
+             * rejects this: after the name it expects `on` or `in`, and a
+             * semicolon is neither.  Before, the body slot had already been
+             * opened and DExpectExprSsm did the rejecting
              */
             REQUIRE(i_err == 5);
-            REQUIRE(err_text.find("DExpectExprSsm") != std::string::npos);
-            REQUIRE(err_text.find("prompt") != std::string::npos);
+            REQUIRE(err_text.find("DPromptSsm") != std::string::npos);
+            REQUIRE(err_text.find("on|in") != std::string::npos);
         }
 
         TEST_CASE("SchematikaParser-batch-prompt-no-body",
@@ -2394,12 +2398,13 @@ namespace xo {
                 /* [2] */ Token::singleassign_token(),
                 /* [3] */ Token::prompt_token(),
                 /* [4] */ Token::symbol_token("k"),
-                /* [5] */ Token::leftbrace_token(),
-                /* [6] */ Token::capture_token(),
-                /* [7] */ Token::symbol_token("k"),
-                /* [8] */ Token::semicolon_token(),
-                /* [9] */ Token::rightbrace_token(),
-                /* [10] */ Token::semicolon_token(),
+                /* [5] */ Token::in(),
+                /* [6] */ Token::leftbrace_token(),
+                /* [7] */ Token::capture_token(),
+                /* [8] */ Token::symbol_token("k"),
+                /* [9] */ Token::semicolon_token(),
+                /* [10] */ Token::rightbrace_token(),
+                /* [11] */ Token::semicolon_token(),
             };
 
             utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
@@ -2436,6 +2441,144 @@ namespace xo {
 
             constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
             test_driver(testname, &test_batch_capture_in_prompt, c_debug_flag_v);
+        }
+
+        /** `def foo = prompt k on (v, kk) { v; } on return (x) { x; } in { 1; };`
+         *
+         *  Both handler clauses, asserting they land on the DPromptExpr in the
+         *  right slots.  The clauses parse as lambdas -- DPromptSsm delegates
+         *  to DLambdaSsm with the keyword elided -- so this also pins that the
+         *  delegation produces DLambdaExpr and not something else.
+         *
+         *  `kk`, not `k`: the prompt's name and a formal are different things,
+         *  and reusing the name here would hide a confusion between them.
+         **/
+        void
+        test_batch_prompt_clauses(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            auto parser = fixture->parser_;
+
+            parser->begin_interactive_session();
+
+            std::vector<Token> tk_v{
+                /* [ 0] */ Token::def_token(),
+                /* [ 1] */ Token::symbol_token("foo"),
+                /* [ 2] */ Token::singleassign_token(),
+                /* [ 3] */ Token::prompt_token(),
+                /* [ 4] */ Token::symbol_token("k"),
+                /* [ 5] */ Token::on_token(),
+                /* [ 6] */ Token::leftparen_token(),
+                /* [ 7] */ Token::symbol_token("v"),
+                /* [ 8] */ Token::comma_token(),
+                /* [ 9] */ Token::symbol_token("kk"),
+                /* [10] */ Token::rightparen_token(),
+                /* [11] */ Token::leftbrace_token(),
+                /* [12] */ Token::symbol_token("v"),
+                /* [13] */ Token::semicolon_token(),
+                /* [14] */ Token::rightbrace_token(),
+                /* [15] */ Token::on_token(),
+                /* [16] */ Token::symbol_token("return"),
+                /* [17] */ Token::leftparen_token(),
+                /* [18] */ Token::symbol_token("x"),
+                /* [19] */ Token::rightparen_token(),
+                /* [20] */ Token::leftbrace_token(),
+                /* [21] */ Token::symbol_token("x"),
+                /* [22] */ Token::semicolon_token(),
+                /* [23] */ Token::rightbrace_token(),
+                /* [24] */ Token::in(),
+                /* [25] */ Token::leftbrace_token(),
+                /* [26] */ Token::i64_token("1"),
+                /* [27] */ Token::semicolon_token(),
+                /* [28] */ Token::rightbrace_token(),
+                /* [29] */ Token::semicolon_token(),
+            };
+
+            utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
+
+            const auto & result = parser->result();
+            {
+                auto def_expr = obj<AExpression,DDefineExpr>::from(result.result_expr());
+                REQUIRE(def_expr);
+
+                auto prompt_expr
+                    = obj<AExpression,DPromptExpr>::from(def_expr->rhs());
+                REQUIRE(prompt_expr);
+                REQUIRE(std::string_view(*prompt_expr->name()) == std::string_view("k"));
+                REQUIRE(prompt_expr->body());
+
+                /* both clauses present, and both are lambdas */
+                REQUIRE(prompt_expr->on_expr());
+                REQUIRE(obj<AExpression,DLambdaExpr>::from(prompt_expr->on_expr()));
+
+                REQUIRE(prompt_expr->on_return_expr());
+                REQUIRE(obj<AExpression,DLambdaExpr>::from(prompt_expr->on_return_expr()));
+            }
+
+            log && fixture->log_memory_layout(&log);
+        }
+
+        TEST_CASE("SchematikaParser-batch-prompt-clauses",
+                  "[reader2][SchematikaParser][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname, &test_batch_prompt_clauses, c_debug_flag_v);
+        }
+
+        /** a prompt with NO clauses still has empty clause slots -- the
+         *  `on`-less form must not acquire one by accident
+         **/
+        void
+        test_batch_prompt_no_clauses(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            auto parser = fixture->parser_;
+
+            parser->begin_interactive_session();
+
+            std::vector<Token> tk_v{
+                /* [0] */ Token::def_token(),
+                /* [1] */ Token::symbol_token("foo"),
+                /* [2] */ Token::singleassign_token(),
+                /* [3] */ Token::prompt_token(),
+                /* [4] */ Token::symbol_token("k"),
+                /* [5] */ Token::in(),
+                /* [6] */ Token::leftbrace_token(),
+                /* [7] */ Token::i64_token("1"),
+                /* [8] */ Token::semicolon_token(),
+                /* [9] */ Token::rightbrace_token(),
+                /* [10] */ Token::semicolon_token(),
+            };
+
+            utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
+
+            const auto & result = parser->result();
+            {
+                auto def_expr = obj<AExpression,DDefineExpr>::from(result.result_expr());
+                REQUIRE(def_expr);
+
+                auto prompt_expr
+                    = obj<AExpression,DPromptExpr>::from(def_expr->rhs());
+                REQUIRE(prompt_expr);
+                REQUIRE(prompt_expr->body());
+                REQUIRE(!prompt_expr->on_expr());
+                REQUIRE(!prompt_expr->on_return_expr());
+            }
+
+            log && fixture->log_memory_layout(&log);
+        }
+
+        TEST_CASE("SchematikaParser-batch-prompt-no-clauses",
+                  "[reader2][SchematikaParser][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname, &test_batch_prompt_no_clauses, c_debug_flag_v);
         }
 
     } /*namespace ut*/

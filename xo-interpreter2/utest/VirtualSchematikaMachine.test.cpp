@@ -349,7 +349,7 @@ namespace xo {
 
             vsm_std_utest_pattern(c_debug_flag,
                                   ArenaNameStr::from_cstr(testname.c_str()),
-                                  "(prompt k { 1; });",
+                                  "(prompt k in { 1; });",
                                   verify_fn);
         }
 
@@ -374,7 +374,7 @@ namespace xo {
 
             vsm_std_utest_pattern(c_debug_flag,
                                   ArenaNameStr::from_cstr(testname.c_str()),
-                                  "prompt k { 1; }",
+                                  "prompt k in { 1; }",
                                   verify_fn);
         }
 
@@ -394,7 +394,7 @@ namespace xo {
 
             vsm_std_utest_pattern(c_debug_flag,
                                   ArenaNameStr::from_cstr(testname.c_str()),
-                                  "(prompt a { (prompt b { 2; }); });",
+                                  "(prompt a in { (prompt b in { 2; }); });",
                                   verify_fn);
         }
 
@@ -825,7 +825,7 @@ namespace xo {
 
             vsm_std_utest_pattern(c_debug_flag,
                                   ArenaNameStr::from_cstr(testname.c_str()),
-                                  "prompt k { capture k; }",
+                                  "prompt k in { capture k; }",
                                   verify_fn);
         }
 
@@ -851,7 +851,7 @@ namespace xo {
 
             vsm_multi_utest_pattern(c_debug_flag,
                                     ArenaNameStr::from_cstr(testname.c_str()),
-                "def kk = prompt k { capture k; }; kk(5); kk(7);",
+                "def kk = prompt k in { capture k; }; kk(5); kk(7);",
                 {
                     [](const VsmResultExt & res) {
                         /* a define evaluates to the symbol it bound */
@@ -947,6 +947,127 @@ namespace xo {
              * continuation instead
              */
             REQUIRE(res.is_error());
+        }
+
+        /* .xo-backlog/delimited-continuations/issues/08.
+         *
+         * `on return (x) ..` runs when the body completes NORMALLY, and its
+         * result becomes the prompt's value.  That is what lets the normal
+         * path and the effect path produce the same shape of answer -- see the
+         * nondeterminism example in the ticket.
+         *
+         * It hooks into _do_prompt_cont_op, which is the one existing opcode
+         * this ticket changes rather than extends, so the companion guard is
+         * VirtualSchematikaMachine-prompt-toplevel: a prompt with NO clause
+         * must still yield its body's value unchanged
+         */
+        TEST_CASE("VirtualSchematikaMachine-prompt-on-return", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 2);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt h on return (x) { x + 1; } in { 1; }",
+                                  verify_fn);
+        }
+
+        /* an `on` clause with nothing performing to it is inert: the prompt
+         * still evaluates to its body's value.  Until perform lands
+         * (issues/09) this is the only thing that can be asserted about it,
+         * and it is worth asserting -- a stored closure that perturbed normal
+         * evaluation would otherwise go unnoticed
+         */
+        TEST_CASE("VirtualSchematikaMachine-prompt-on-clause-inert", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 7);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt h on (v, k) { v; } in { 7; }",
+                                  verify_fn);
+        }
+
+        /* both clauses, in order.  The `on` clause stays inert; the return
+         * clause still applies -- i.e. parsing two clauses does not disturb
+         * which one is which
+         */
+        TEST_CASE("VirtualSchematikaMachine-prompt-both-clauses", "[interpreter2][VSM][prompt]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto x = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(x);
+                REQUIRE(x.data()->value() == 30);
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt h on (v, k) { v; } on return (x) { x * 3; } in { 10; }",
+                                  verify_fn);
+        }
+
+        /* a lambda with two or more UNANNOTATED formals.
+         *
+         * This did not parse at all before 2026-12-25:
+         * DExpectFormalArgSsm::on_token handled tk_colon (a type annotation
+         * follows) and tk_rightparen (an unannotated formal, last in the
+         * list) but had no tk_comma arm, so `lambda (a, b)` fell through to
+         * the error path.  Annotated formals were unaffected, because that
+         * path exits through on_parsed_typedescr and leaves the comma for the
+         * arglist ssm.
+         *
+         * Surfaced by issues/08, whose `on (v, k)` clause needs exactly this
+         * shape and cannot annotate k's type.  Kept here rather than only in
+         * reader2 because it is worth knowing the whole pipeline agrees
+         */
+        TEST_CASE("VirtualSchematikaMachine-lambda-two-unannotated-formals",
+                  "[interpreter2][VSM]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            vsm_multi_utest_pattern(c_debug_flag,
+                                    ArenaNameStr::from_cstr(testname.c_str()),
+                                    "def add = lambda (a, b) { a + b; }; add(3, 4);",
+                {
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DUniqueString>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(strcmp(x->chars(), "add") == 0);
+                        return true;
+                    },
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DInteger>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(x->value() == 7);
+                        return true;
+                    }
+                });
         }
 
     } /*namespace ut*/

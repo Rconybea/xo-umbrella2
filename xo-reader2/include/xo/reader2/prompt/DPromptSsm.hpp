@@ -16,16 +16,31 @@ namespace xo {
         /**
          * @text
          *
-         *   prompt name body-expr
-         *  ^      ^    ^        ^
-         *  |      |    |        pr_3 = (done)
-         *  |      |    pr_2:expect_rhs_expression
-         *  |      pr_1:expect_symbol
-         *  pr_0
+         *   prompt name [on (v,k) expr] [on return (x) expr] in body-expr
+         *  ^      ^     ^                                    ^  ^       ^
+         *  |      |     pr_2:expect `on` or `in`              |  |       pr_8
+         *  |      pr_1:expect_symbol                          |  pr_7
+         *  pr_0                                               pr_2
          *
          *  pr_0 --on_prompt_token()--> pr_1
          *  pr_1 --on_parsed_symbol()--> pr_2
-         *  pr_2 --on_parsed_expression()--> pr_3, and pops: (done)
+         *  pr_2 --on_token(tk_on)--> pr_3
+         *  pr_3 --on_token(tk_leftparen)--> pr_5   (operation clause)
+         *  pr_3 --on_token(tk_symbol "return")--> pr_4
+         *  pr_4 --on_token(tk_leftparen)--> pr_6   (return clause)
+         *  pr_5 --on_parsed_expression()--> pr_2   (on_expr_ assigned)
+         *  pr_6 --on_parsed_expression()--> pr_2   (on_return_expr_ assigned)
+         *  pr_2 --on_token(tk_in)--> pr_7
+         *  pr_7 --on_parsed_expression()--> pr_8, and pops: (done)
+         *
+         *  The clauses are parsed by DLambdaSsm: `on (v, k) e` is
+         *  `lambda (v, k) e` with the keyword elided, which reuses the formal
+         *  arglist parse and -- load-bearing -- the local symtab push that
+         *  BINDS v and k in the clause body.
+         *
+         *  Clauses precede the body because the body is the only non-optional
+         *  part, and because trailing clauses would need a token of lookahead
+         *  past the body: see .xo-backlog/delimited-continuations/issues/08.
          *
          * @endtext
          **/
@@ -36,6 +51,11 @@ namespace xo {
             pr_1,
             pr_2,
             pr_3,
+            pr_4,
+            pr_5,
+            pr_6,
+            pr_7,
+            pr_8,
 
             n_promptstatetype
         };
@@ -83,6 +103,14 @@ namespace xo {
              **/
             void on_prompt_token(const Token & tk,
                                  ParserStateMachine * p_psm);
+
+            /** update ssm on an `on` token: a handler clause follows **/
+            void on_on_token(const Token & tk,
+                             ParserStateMachine * p_psm);
+
+            /** update ssm on an `in` token: the body follows **/
+            void on_in_token(const Token & tk,
+                             ParserStateMachine * p_psm);
 
             ///@}
             /** @defgroup scm-promptssm-syntaxstatemachine-facet **/
@@ -138,6 +166,12 @@ namespace xo {
 
             /** body expression, assigned immediately before this ssm pops **/
             obj<AExpression> body_;
+
+            /** `on (v, k) ..` clause, a DLambdaExpr.  Empty unless given **/
+            obj<AExpression> on_expr_;
+
+            /** `on return (x) ..` clause, a DLambdaExpr.  Empty unless given **/
+            obj<AExpression> on_return_expr_;
         };
 
     } /*namespace scm*/

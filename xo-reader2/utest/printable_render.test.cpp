@@ -1163,18 +1163,21 @@ namespace xo {
 
                 /* DPromptSsm had NO register_impl in SetupReader2 until
                  * 2026-12-25 -- the only ssm of twenty missing it.  Nothing
-                 * caught that, because DPromptSsm never reaches top_ssm() and
-                 * this table deliberately held only already-converted ssms.
-                 * Unregistered, ParserStack::pretty's registry variant yields
-                 * an empty handle and trips its own assert(ssm.data())
+                 * caught that, because this table deliberately held only
+                 * already-converted ssms; unregistered,
+                 * FacetRegistry::variant<APrintable, ASyntaxStateMachine>
+                 * throws for every frame ParserStack::pretty walks.
+                 *
+                 * Since issues/08 the prompt waits at pr_2 for `on` or `in`,
+                 * so it is now also the TOP ssm here -- before, it had already
+                 * pushed the body's DExpectExprSsm and sat underneath it
                  */
                 check_parser("prompt", prompt_upto, 200,
                              "<SchematikaParser\n"
                              "  :stack\n"
                              "   <ParserStack\n"
-                             "    :[0] <DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|prompt|capture|lparen|lbrace|literal|var>\n"
-                             "    :[1] <DPromptSsm :prstate pr_2 :expect expression>\n"
-                             "    :[2] <DToplevelSeqSsm :seqtype toplevel-interactive>>>");
+                             "    :[0] <DPromptSsm :prstate pr_2 :expect on|in>\n"
+                             "    :[1] <DToplevelSeqSsm :seqtype toplevel-interactive>>>");
 
                 check_parser("capture", capture_upto, 200,
                              "<SchematikaParser\n"

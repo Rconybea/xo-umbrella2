@@ -78,6 +78,30 @@ namespace xo::scm {
         return body_;
     }
 
+    obj<AExpression>
+    DPromptExpr::on_expr() const noexcept
+    {
+        return on_expr_;
+    }
+
+    obj<AExpression>
+    DPromptExpr::on_return_expr() const noexcept
+    {
+        return on_return_expr_;
+    }
+
+    void
+    DPromptExpr::assign_on_expr(obj<AExpression> x) noexcept
+    {
+        this->on_expr_ = x;
+    }
+
+    void
+    DPromptExpr::assign_on_return_expr(obj<AExpression> x) noexcept
+    {
+        this->on_return_expr_ = x;
+    }
+
     exprtype
     DPromptExpr::extype() const noexcept
     {
@@ -116,6 +140,8 @@ namespace xo::scm {
 
         gc.visit_child(reason, &prompt_name_);
         gc.visit_poly_child(reason, &body_);
+        gc.visit_poly_child(reason, &on_expr_);
+        gc.visit_poly_child(reason, &on_return_expr_);
     }
 
     void
@@ -141,9 +167,21 @@ namespace xo::scm {
                            : std::string_view(""));
         const auto qname = xo::pp::quot(name);
 
+        /* the clauses are optional, so they are FIELDS THAT MAY NOT EXIST --
+         * same shape as body, above
+         */
+        auto on_pr
+            = FacetRegistry::instance().try_variant<APrintable,
+                                                    AExpression>(on_expr_);
+        auto on_return_pr
+            = FacetRegistry::instance().try_variant<APrintable,
+                                                    AExpression>(on_return_expr_);
+
         sink.pretty_struct("DPromptExpr",
                            xo::pp::field("typeref", typeref_),
                            xo::pp::field("name", qname),
+                           xo::pp::field("on", on_pr, bool(on_pr)),
+                           xo::pp::field("on_return", on_return_pr, bool(on_return_pr)),
                            xo::pp::field("body", body, bool(body)));
     }
 }

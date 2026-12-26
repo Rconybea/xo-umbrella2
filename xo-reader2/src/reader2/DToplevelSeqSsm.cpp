@@ -212,6 +212,7 @@ namespace xo {
             case tokentype::tk_then:
             case tokentype::tk_else:
             case tokentype::tk_let:
+            case tokentype::tk_on:
             case tokentype::tk_in:
             case tokentype::tk_end:
             case tokentype::N:

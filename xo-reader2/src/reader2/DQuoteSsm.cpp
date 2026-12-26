@@ -140,6 +140,7 @@ namespace xo {
             case tokentype::tk_lambda:
             case tokentype::tk_prompt:
             case tokentype::tk_capture:
+            case tokentype::tk_on:
             case tokentype::tk_then:
             case tokentype::tk_else:
             case tokentype::tk_let:

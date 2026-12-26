@@ -801,11 +801,43 @@ namespace xo {
 
             auto prompt_expr = obj<AExpression,DPromptExpr>::from(expr_);
 
+            /* the handler clauses are lambdas, and closing one over the
+             * current environment is a direct construction -- no stepping, no
+             * recursion -- so both are built here rather than needing opcodes
+             * of their own.  _do_eval_lambda_op does exactly this
+             */
+            DClosure * on_closure = nullptr;
+            {
+                auto on_lambda
+                    = obj<AExpression,DLambdaExpr>::from(prompt_expr->on_expr());
+
+                if (on_lambda) {
+                    on_closure = DClosure::make(mm_.to_op(),
+                                                on_lambda.data(),
+                                                local_env_.data());
+                }
+            }
+
+            DClosure * on_return_closure = nullptr;
+            {
+                auto on_return_lambda
+                    = (obj<AExpression,DLambdaExpr>::from
+                       (prompt_expr->on_return_expr()));
+
+                if (on_return_lambda) {
+                    on_return_closure = DClosure::make(mm_.to_op(),
+                                                       on_return_lambda.data(),
+                                                       local_env_.data());
+                }
+            }
+
             auto prompt_frame
                 = DVsmPromptContFrame::make(mm_.to_op(),
                                             prompt_expr->name(),
                                             this->stack_,
                                             this->prompt_stack_,
+                                            on_closure,
+                                            on_return_closure,
                                             this->cont_);
 
             this->stack_ = prompt_frame;
@@ -1088,11 +1120,19 @@ namespace xo {
             // which is the more primitive of the two -- `prompt n { k v }`
             // recovers the shift flavour, while nothing recovers composability
             // from a baked-in re-install (RC, 2026-12-25)
+            // No clauses on the exit frame.  It is not the prompt: k is the
+            // continuation of the BODY (issues/07), so whatever the handler
+            // wants done with the resumption's result it does itself.  Giving
+            // the exit frame an `on return` clause would re-apply it per
+            // invocation, which is re-installing part of the handler by the
+            // back door
             auto exit_frame
                 = DVsmPromptContFrame::make(mm_.to_op(),
                                             k->prompt_name(),
                                             this->stack_,
                                             this->prompt_stack_,
+                                            nullptr /*on_closure*/,
+                                            nullptr /*on_return_closure*/,
                                             this->cont_);
 
             // execution runs through a copy: the template stays pristine, so that
@@ -1320,8 +1360,35 @@ namespace xo {
 
             assert(frame);
 
+            DClosure * on_return = frame->on_return_closure();
+
             this->stack_ = frame->parent_stack();
             this->prompt_stack_ = frame->parent_prompt_stack();
+
+            if (on_return) {
+                /* `on return (x) ..`: the body completed normally, so hand its
+                 * value to the clause and let the clause's result become the
+                 * prompt's.  Set up the call the way _do_apply_op's callers do
+                 * -- fn_ + args_ + pc_ = apply -- with cont_ the frame's saved
+                 * continuation, so the clause returns where the prompt would
+                 * have
+                 */
+                assert(value_.is_value());
+
+                DArray * args = DArray::_empty(mm_.to_op(), 1);
+
+                assert(args);
+
+                args->push_back(mm_.to_op(), *value_.value());
+
+                this->fn_ = obj<AGCObject,DClosure>(on_return);
+                this->args_ = obj<AGCObject,DArray>(args);
+                this->pc_ = VsmInstr::c_apply;
+                this->cont_ = frame->cont();
+
+                return;
+            }
+
             this->pc_ = frame->cont();
             this->cont_ = VsmInstr::c_sentinel;
         }

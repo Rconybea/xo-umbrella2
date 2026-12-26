@@ -60,6 +60,22 @@ namespace xo::scm {
         const DUniqueString * name() const noexcept;
         obj<AExpression> body() const noexcept;
 
+        /** handler clause for a perform to this prompt; a DLambdaExpr of
+         *  (v, k).  Empty when the prompt has no `on` clause
+         **/
+        obj<AExpression> on_expr() const noexcept;
+        /** clause run when the body completes normally; a DLambdaExpr of (x).
+         *  Empty when the prompt has no `on return` clause
+         **/
+        obj<AExpression> on_return_expr() const noexcept;
+
+        /** assign the `on` clause.  Separate from the ctor because the parser
+         *  reaches the clauses before the body
+         **/
+        void assign_on_expr(obj<AExpression> x) noexcept;
+        /** assign the `on return` clause.  See @ref assign_on_expr **/
+        void assign_on_return_expr(obj<AExpression> x) noexcept;
+
         ///@}
         /** @defgroup scm-promptexpr-expression-facet **/
         ///@{
@@ -99,6 +115,14 @@ namespace xo::scm {
          *  is a delimited continuation.
          **/
         obj<AExpression> body_;
+
+        /** handler for a perform to this prompt: lambda (v, k).  May be empty **/
+        obj<AExpression> on_expr_;
+
+        /** handler for normal completion of @ref body_: lambda (x).
+         *  May be empty.  Its result becomes the prompt's value
+         **/
+        obj<AExpression> on_return_expr_;
     };
 
 } /*namespace xo::scm*/

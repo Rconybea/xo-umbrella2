@@ -11,6 +11,8 @@
 #include <xo/alloc2/GCObject.hpp>
 
 namespace xo::scm {
+    class DClosure;
+
     /** @brief Saved VSM state during evaluation of a PromptExpr
      *
      *  A PromptExpr px marks the endpoint of a delimited continuation k,
@@ -36,6 +38,8 @@ namespace xo::scm {
         DVsmPromptContFrame(const DUniqueString * prompt_name,
                             obj<AGCObject> parent_stack,
                             DVsmPromptContFrame * parent_prompt_stack,
+                            DClosure * on_closure,
+                            DClosure * on_return_closure,
                             VsmInstr cont);
 
         /** create instance using memory from allocator @p mm **/
@@ -43,6 +47,8 @@ namespace xo::scm {
                                            const DUniqueString * prompt_name,
                                            obj<AGCObject> parent_stack,
                                            DVsmPromptContFrame * parent_prompt_stack,
+                                           DClosure * on_closure,
+                                           DClosure * on_return_closure,
                                            VsmInstr cont);
 
         /** create instance using memory from allocator @p mm **/
@@ -51,9 +57,13 @@ namespace xo::scm {
                                                    const DUniqueString * prompt_name,
                                                    obj<AGCObject> parent_stack,
                                                    DVsmPromptContFrame * parent_prompt_stack,
+                                                   DClosure * on_closure,
+                                                   DClosure * on_return_closure,
                                                    VsmInstr cont) {
             return obj<Facet,DVsmPromptContFrame>(_make(mm, prompt_name, parent_stack,
-                                                        parent_prompt_stack, cont));
+                                                        parent_prompt_stack,
+                                                        on_closure, on_return_closure,
+                                                        cont));
         }
 
         ///@}
@@ -64,6 +74,11 @@ namespace xo::scm {
         obj<AGCObject> parent_stack() const noexcept { return parent_stack_; }
         DVsmPromptContFrame * parent_prompt_stack() const noexcept { return parent_prompt_stack_; }
         VsmInstr cont() const noexcept { return cont_; }
+
+        /** handler for a perform to this prompt, or null.  See issues/08 **/
+        DClosure * on_closure() const noexcept { return on_closure_; }
+        /** handler run when this prompt's body completes normally, or null **/
+        DClosure * on_return_closure() const noexcept { return on_return_closure_; }
 
         /** AVsmFrame::parent(): the stack chain, not the prompt chain **/
         obj<AGCObject> parent() const noexcept { return parent_stack_; }
@@ -119,6 +134,16 @@ namespace xo::scm {
         obj<AGCObject> parent_stack_;
         /** parent VSM prompt stack; restore when this frame consumed **/
         DVsmPromptContFrame * parent_prompt_stack_ = nullptr;
+
+        /** `on (v, k) ..` clause as a closure; null when the prompt has none **/
+        DClosure * on_closure_ = nullptr;
+
+        /** `on return (x) ..` clause as a closure; null when the prompt has
+         *  none.  Applied by @code _do_prompt_cont_op @endcode, which is the
+         *  normal-completion path
+         **/
+        DClosure * on_return_closure_ = nullptr;
+
         /** saved continuation; restore when this frame consumed **/
         VsmInstr cont_;
 

@@ -148,6 +148,8 @@ namespace xo {
             static Token prompt_token() { return Token(tokentype::tk_prompt); }
             /** token representing keyword @c capture **/
             static Token capture_token() { return Token(tokentype::tk_capture); }
+            /** token representing keyword @c on **/
+            static Token on_token() { return Token(tokentype::tk_on); }
             /** token representing keyword @c if **/
             static Token if_token() { return Token(tokentype::tk_if); }
             /** token representing keyword @c then **/

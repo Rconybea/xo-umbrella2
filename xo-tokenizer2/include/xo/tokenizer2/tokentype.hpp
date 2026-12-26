@@ -170,6 +170,9 @@ namespace xo {
             /** keyword @c 'capture' **/
             tk_capture,
 
+            /** keyword @c 'on': introduces a prompt handler clause **/
+            tk_on,
+
             /** keyword @c 'if' **/
             tk_if,
 

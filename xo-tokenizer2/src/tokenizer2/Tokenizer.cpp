@@ -607,6 +607,8 @@ namespace xo {
                     tk_type = tokentype::tk_prompt;
                 } else if (tk_text == "capture") {
                     tk_type = tokentype::tk_capture;
+                } else if (tk_text == "on") {
+                    tk_type = tokentype::tk_on;
                 } else if (tk_text == "if") {
                     tk_type = tokentype::tk_if;
                 } else if (tk_text == "then") {
