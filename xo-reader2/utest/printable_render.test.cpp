@@ -502,7 +502,7 @@ namespace xo {
                       "   leftparen|leftbracket|leftbrace|string|f64|i64|bool>");
 
                 check("DExpectExprSsm.fff", DExpectExprSsm::_make(mm, false, false, false), 200,
-                      "<DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|prompt|lparen|lbrace|literal|var>");
+                      "<DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|prompt|shift|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.fff", DExpectExprSsm::_make(mm, false, false, false), 30,
                       "<DExpectExprSsm\n"
@@ -510,10 +510,10 @@ namespace xo {
                       "  :cxl_on_rightbrace false\n"
                       "  :cxl_on_rightparen false\n"
                       "  :expect\n"
-                      "   if|lambda|prompt|lparen|lbrace|literal|var>");
+                      "   if|lambda|prompt|shift|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.ttt", DExpectExprSsm::_make(mm, true, true, true), 200,
-                      "<DExpectExprSsm :allow_defs true :cxl_on_rightbrace true :cxl_on_rightparen true :expect def|if|lambda|prompt|lparen|lbrace|literal|var>");
+                      "<DExpectExprSsm :allow_defs true :cxl_on_rightbrace true :cxl_on_rightparen true :expect def|if|lambda|prompt|shift|lparen|lbrace|literal|var>");
 
                 check("DExpectExprSsm.ttt", DExpectExprSsm::_make(mm, true, true, true), 30,
                       "<DExpectExprSsm\n"
@@ -521,7 +521,7 @@ namespace xo {
                       "  :cxl_on_rightbrace true\n"
                       "  :cxl_on_rightparen true\n"
                       "  :expect\n"
-                      "   def|if|lambda|prompt|lparen|lbrace|literal|var>");
+                      "   def|if|lambda|prompt|shift|lparen|lbrace|literal|var>");
 
                 check("DSequenceSsm", DSequenceSsm::_make(mm, fx.expr_mm()), 200,
                       "<DSequenceSsm :seq_expr.size 0 :expect expr|semicolon|rightbrace>");
@@ -1100,11 +1100,28 @@ namespace xo {
                 Token::symbol_token("x"), Token::colon_token()
             };
             const std::vector<Token> d2_tk_v = { Token::i64_token("1") };
+            /* prompt + its name: leaves DPromptSsm MID-STACK, under the
+             * DExpectExprSsm awaiting the body.  DPromptSsm is never the TOP
+             * ssm at a token boundary -- it hands straight off to
+             * DExpectSymbolSsm and then DExpectExprSsm -- so this walk of
+             * every frame is the only way to observe its rendering
+             */
+            const std::vector<Token> prompt_tk_v = {
+                Token::prompt_token(), Token::symbol_token("k")
+            };
+            const int prompt_upto = 1;
+            /* the shift keyword alone: DShiftSsm sits at sh_1 under the
+             * DExpectSymbolSsm reading its name.  Like DPromptSsm it is never
+             * the top ssm once its name is in -- it finishes and pops in
+             * on_parsed_symbol -- so this is its only observation window
+             */
+            const std::vector<Token> shift_tk_v = { Token::shift_token() };
+            const int shift_upto = 0;
 
             for (auto _ : rh) {
                 scope log(XO_DEBUG2_(rh.enable_debug(), "reader2-stack-render"));
 
-                auto check_parser = [&rh, &log, &tk_v, &d2_tk_v]
+                auto check_parser = [&rh, &log, &tk_v, &d2_tk_v, &prompt_tk_v, &shift_tk_v]
                     (const char * label, int upto, std::uint32_t margin, const char * expect_pretty)
                 {
                     ParseFixture fx(std::string(label) + "."
@@ -1113,8 +1130,13 @@ namespace xo {
                     if (upto >= -1)
                         fx.parser_->begin_interactive_session();
 
+                    const std::string label_s(label);
                     const std::vector<Token> & src
-                        = (std::string(label) == "d2") ? d2_tk_v : tk_v;
+                        = ((label_s == "d2")
+                           ? d2_tk_v
+                           : ((label_s == "prompt")
+                              ? prompt_tk_v
+                              : ((label_s == "shift") ? shift_tk_v : tk_v)));
 
                     for (int i = 0; i <= upto; ++i)
                         fx.parser_->on_token(src[i]);
@@ -1138,6 +1160,29 @@ namespace xo {
                              "  :stack\n"
                              "   <ParserStack\n"
                              "    :[0] <DToplevelSeqSsm :seqtype toplevel-interactive>>>");
+
+                /* DPromptSsm had NO register_impl in SetupReader2 until
+                 * 2026-12-25 -- the only ssm of twenty missing it.  Nothing
+                 * caught that, because DPromptSsm never reaches top_ssm() and
+                 * this table deliberately held only already-converted ssms.
+                 * Unregistered, ParserStack::pretty's registry variant yields
+                 * an empty handle and trips its own assert(ssm.data())
+                 */
+                check_parser("prompt", prompt_upto, 200,
+                             "<SchematikaParser\n"
+                             "  :stack\n"
+                             "   <ParserStack\n"
+                             "    :[0] <DExpectExprSsm :allow_defs false :cxl_on_rightbrace false :cxl_on_rightparen false :expect if|lambda|prompt|shift|lparen|lbrace|literal|var>\n"
+                             "    :[1] <DPromptSsm :prstate pr_2 :expect expression>\n"
+                             "    :[2] <DToplevelSeqSsm :seqtype toplevel-interactive>>>");
+
+                check_parser("shift", shift_upto, 200,
+                             "<SchematikaParser\n"
+                             "  :stack\n"
+                             "   <ParserStack\n"
+                             "    :[0] <DExpectSymbolSsm>\n"
+                             "    :[1] <DShiftSsm :shstate sh_1 :expect symbol>\n"
+                             "    :[2] <DToplevelSeqSsm :seqtype toplevel-interactive>>>");
 
                 check_parser("d2", d2_upto, 200,
                              "<SchematikaParser\n"

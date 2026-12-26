@@ -30,6 +30,9 @@ namespace xo {
             /** handle prompt-expression. See @ref DPromptSsm **/
             promptexpr,
 
+            /** handle shift-expression. See @ref DShiftSsm **/
+            shiftexpr,
+
             /** handle ifelse-expression. See @ref DIfElseSsm **/
             ifelseexpr,
 

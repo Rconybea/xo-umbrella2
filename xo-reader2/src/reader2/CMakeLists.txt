@@ -46,6 +46,10 @@ set(SELF_SRCS
     DPromptSsm.cpp
     facet/ISyntaxStateMachine_DPromptSsm.cpp
     facet/IPrintable_DPromptSsm.cpp
+
+    DShiftSsm.cpp
+    facet/ISyntaxStateMachine_DShiftSsm.cpp
+    facet/IPrintable_DShiftSsm.cpp
     facet/ISyntaxStateMachine_DLambdaSsm.cpp
     facet/IPrintable_DLambdaSsm.cpp
 

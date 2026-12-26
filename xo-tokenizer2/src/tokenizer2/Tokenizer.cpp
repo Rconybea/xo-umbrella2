@@ -605,6 +605,8 @@ namespace xo {
                     tk_type = tokentype::tk_lambda;
                 } else if (tk_text == "prompt") {
                     tk_type = tokentype::tk_prompt;
+                } else if (tk_text == "shift") {
+                    tk_type = tokentype::tk_shift;
                 } else if (tk_text == "if") {
                     tk_type = tokentype::tk_if;
                 } else if (tk_text == "then") {

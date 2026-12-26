@@ -167,6 +167,9 @@ namespace xo {
             /** keyword @c 'prompt' **/
             tk_prompt,
 
+            /** keyword @c 'shift' **/
+            tk_shift,
+
             /** keyword @c 'if' **/
             tk_if,
 

@@ -805,6 +805,26 @@ namespace xo {
                                 Catch::Contains("prompt_name")
                                 && Catch::Contains("not implemented"));
         }
+        /* end to end from TEXT: the tokenizer must recognise the keyword, the
+         * parser must build a DShiftExpr inside the prompt body, and the vsm
+         * must reach _do_eval_shift_op.  The hand-built cases above exercise
+         * none of the first two -- they start from Token values or from an
+         * expression tree
+         */
+        TEST_CASE("VsmShiftExpr-from-source-throws", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            VsmFixture fixture(ArenaNameStr::from_cstr(testname.c_str()), c_debug_flag);
+            fixture.vsm_->begin_interactive_session();
+
+            REQUIRE_THROWS_WITH
+                (fixture.vsm_->read_eval_print(span_type::from_cstr("prompt k { shift k; };\n"),
+                                               false /*eof*/),
+                 Catch::Contains("prompt_name") && Catch::Contains("not implemented"));
+        }
+
     } /*namespace ut*/
 } /*namespace xo*/
 
