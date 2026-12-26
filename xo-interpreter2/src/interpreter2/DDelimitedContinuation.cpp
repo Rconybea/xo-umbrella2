@@ -4,6 +4,7 @@
  **/
 
 #include "DelimitedContinuation.hpp"
+#include "Closure.hpp"
 #include "VsmPromptContFrame.hpp"
 #include <xo/ppsink/pretty_struct.hpp>  /* sink.pretty_struct(..), field(..) */
 
@@ -14,13 +15,17 @@ namespace xo::scm {
                                                    DVsmPromptContFrame * template_prompt_stack,
                                                    VsmInstr resume_pc,
                                                    VsmInstr resume_cont,
-                                                   std::uint32_t n_frame)
+                                                   std::uint32_t n_frame,
+                                                   DClosure * on_closure,
+                                                   DClosure * on_return_closure)
         : prompt_name_{prompt_name},
           template_stack_{template_stack},
           template_prompt_stack_{template_prompt_stack},
           resume_pc_{resume_pc},
           resume_cont_{resume_cont},
-          n_frame_{n_frame}
+          n_frame_{n_frame},
+          on_closure_{on_closure},
+          on_return_closure_{on_return_closure}
     {}
 
     DDelimitedContinuation *
@@ -30,7 +35,9 @@ namespace xo::scm {
                                  DVsmPromptContFrame * template_prompt_stack,
                                  VsmInstr resume_pc,
                                  VsmInstr resume_cont,
-                                 std::uint32_t n_frame)
+                                 std::uint32_t n_frame,
+                                 DClosure * on_closure,
+                                 DClosure * on_return_closure)
     {
         void * mem = mm.alloc_for<DDelimitedContinuation>();
 
@@ -39,7 +46,9 @@ namespace xo::scm {
                                                 template_prompt_stack,
                                                 resume_pc,
                                                 resume_cont,
-                                                n_frame);
+                                                n_frame,
+                                                on_closure,
+                                                on_return_closure);
     }
 
     // gcobject facet
@@ -57,6 +66,8 @@ namespace xo::scm {
         gc.visit_child(reason, &prompt_name_);
         gc.visit_child(reason, &template_stack_);
         gc.visit_child(reason, &template_prompt_stack_);
+        gc.visit_child(reason, &on_closure_);
+        gc.visit_child(reason, &on_return_closure_);
     }
 
     // printable facet

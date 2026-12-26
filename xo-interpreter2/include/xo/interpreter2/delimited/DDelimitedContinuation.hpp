@@ -12,6 +12,7 @@
 
 namespace xo::scm {
     class DVsmPromptContFrame;
+    class DClosure;
 
     /** @class DDelimitedContinuation
      *  @brief a captured delimited continuation, as a first-class value
@@ -41,7 +42,9 @@ namespace xo::scm {
                                DVsmPromptContFrame * template_prompt_stack,
                                VsmInstr resume_pc,
                                VsmInstr resume_cont,
-                               std::uint32_t n_frame);
+                               std::uint32_t n_frame,
+                               DClosure * on_closure,
+                               DClosure * on_return_closure);
 
         /** create instance using memory from @p mm.
          *
@@ -54,7 +57,9 @@ namespace xo::scm {
                                              DVsmPromptContFrame * template_prompt_stack,
                                              VsmInstr resume_pc,
                                              VsmInstr resume_cont,
-                                             std::uint32_t n_frame);
+                                             std::uint32_t n_frame,
+                                             DClosure * on_closure,
+                                             DClosure * on_return_closure);
 
         ///@}
         /** @defgroup scm-delimitedcontinuation-access access methods **/
@@ -81,6 +86,19 @@ namespace xo::scm {
          *  copy; NOT authoritative for traversal -- walk the chain for that
          **/
         std::uint32_t n_frame() const noexcept { return n_frame_; }
+
+        /** the handler this resumption RE-INSTALLS when invoked, or null.
+         *
+         *  Non-null exactly when this continuation is a handler resumption --
+         *  i.e. it came from a `perform`.  A `capture` stores null here, which
+         *  is what keeps its continuation composable: see issues/07 and
+         *  issues/10.  The presence of a handler IS the deep/shallow
+         *  distinction; no separate flag is needed
+         **/
+        DClosure * on_closure() const noexcept { return on_closure_; }
+
+        /** the `on return` clause re-installed alongside @ref on_closure **/
+        DClosure * on_return_closure() const noexcept { return on_return_closure_; }
 
         ///@}
         /** @defgroup scm-delimitedcontinuation-printable-facet **/
@@ -137,6 +155,14 @@ namespace xo::scm {
 
         /** number of frames in the template **/
         std::uint32_t n_frame_ = 0;
+
+        /** handler to re-install on invocation; null for a composable
+         *  continuation.  See @ref on_closure
+         **/
+        DClosure * on_closure_ = nullptr;
+
+        /** `on return` clause re-installed with it **/
+        DClosure * on_return_closure_ = nullptr;
 
         ///@}
     };

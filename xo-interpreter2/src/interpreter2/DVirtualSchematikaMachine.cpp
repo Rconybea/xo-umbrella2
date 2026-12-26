@@ -989,7 +989,14 @@ namespace xo {
                                                   templ.prompt_stack_,
                                                   this->cont_ /*resume_pc*/,
                                                   VsmInstr::c_sentinel /*resume_cont*/,
-                                                  static_cast<std::uint32_t>(n_frame));
+                                                  static_cast<std::uint32_t>(n_frame),
+                                                  /* the resumption CARRIES the
+                                                   * handler, so invoking it
+                                                   * re-installs this prompt --
+                                                   * a deep handler (issues/10)
+                                                   */
+                                                  delimiter->on_closure(),
+                                                  delimiter->on_return_closure());
 
             /* ABANDON the delimited context.  This is the whole difference from
              * capture: control does NOT return to the performer.  The frames
@@ -1115,7 +1122,9 @@ namespace xo {
                                                   templ.prompt_stack_,
                                                   this->cont_ /*resume_pc*/,
                                                   VsmInstr::c_sentinel /*resume_cont*/,
-                                                  static_cast<std::uint32_t>(n_frame));
+                                                  static_cast<std::uint32_t>(n_frame),
+                                                  nullptr /*on_closure*/,
+                                                  nullptr /*on_return_closure*/);
 
             this->value_ = VsmResult(obj<AGCObject,DDelimitedContinuation>(k));
             this->pc_ = this->cont_;
@@ -1315,8 +1324,8 @@ namespace xo {
                                             k->prompt_name(),
                                             this->stack_,
                                             this->prompt_stack_,
-                                            nullptr /*on_closure*/,
-                                            nullptr /*on_return_closure*/,
+                                            k->on_closure(),
+                                            k->on_return_closure(),
                                             this->cont_);
 
             // execution runs through a copy: the template stays pristine, so that
@@ -1325,7 +1334,9 @@ namespace xo {
                                          k->template_stack(),
                                          obj<AGCObject>() /*stop_at*/,
                                          exit_frame /*new_parent*/,
-                                         this->prompt_stack_ /*new_parent_prompt_stack*/,
+                                         (k->on_closure()
+                                          ? exit_frame.data()
+                                          : this->prompt_stack_),
                                          k->n_frame());
 
             this->value_ = VsmResult(args_->at(0));

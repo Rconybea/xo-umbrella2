@@ -712,7 +712,9 @@ namespace xo {
                                               nullptr /*template_prompt_stack*/,
                                               VsmInstr::c_prompt_cont /*resume_pc*/,
                                               VsmInstr::c_sentinel /*resume_cont*/,
-                                              0 /*n_frame*/));
+                                              0 /*n_frame*/,
+                                              nullptr /*on_closure: composable*/,
+                                              nullptr /*on_return_closure*/));
 
             REQUIRE(require_integer(apply_continuation(fixture, k,
                                                        DInteger::box<AGCObject>(mm, 7)))
@@ -763,7 +765,9 @@ namespace xo {
                                               nullptr /*template_prompt_stack*/,
                                               VsmInstr::c_seq_cont /*resume_pc*/,
                                               VsmInstr::c_sentinel /*resume_cont*/,
-                                              1 /*n_frame*/));
+                                              1 /*n_frame*/,
+                                              nullptr /*on_closure: composable*/,
+                                              nullptr /*on_return_closure*/));
 
             for (int i = 0; i < 2; ++i) {
                 INFO(xtag("i_invocation", i));
@@ -927,7 +931,9 @@ namespace xo {
                                               nullptr /*template_prompt_stack*/,
                                               VsmInstr::c_seq_cont /*resume_pc*/,
                                               VsmInstr::c_sentinel /*resume_cont*/,
-                                              1 /*n_frame*/));
+                                              1 /*n_frame*/,
+                                              nullptr /*on_closure: composable*/,
+                                              nullptr /*on_return_closure*/));
 
             /* invoked with no prompt p anywhere in the invoker's context */
             auto apply = DApplyExpr::scaffold(mm,
@@ -1278,6 +1284,71 @@ namespace xo {
             REQUIRE(perform_result(testname,
                                    "prompt h on (v, k) { v; } in { 1; perform h 0; }")
                     == 0);
+        }
+
+        /* .xo-backlog/delimited-continuations/issues/10 -- DEEP handlers.
+         *
+         * A handler resumption RE-INSTALLS its prompt, so an effect performed
+         * from inside the resumption reaches the same handler.  Without it
+         * only the first operation of any computation could be handled, which
+         * is what made every multi-operation handler -- state, a generator,
+         * nondeterminism -- unwritable.
+         *
+         * The mechanism is that `perform` stores the delimiter's clauses on
+         * the resumption while `capture` stores null, so "carries a handler"
+         * IS the deep/shallow distinction and no flag is needed
+         */
+        TEST_CASE("VsmDeep-second-perform-reaches-handler", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            /* the first resumption contains the second perform.  Before
+             * issues/10 this was "no enclosing prompt for perform" -- MEASURED
+             */
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { k(1); } in"
+                                   " { perform h 0; perform h 0; }")
+                    == 1);
+        }
+
+        /* the handler BODY is outside its own handler: a perform there goes to
+         * an OUTER handler, and with none in scope it is an error.  Standard
+         * deep-handler semantics, and the one case that must NOT change --
+         * re-installing around the handler body instead of around the
+         * resumption would be a different (and wrong) operator
+         */
+        TEST_CASE("VsmDeep-handler-body-is-outside", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_is_error(testname,
+                                     "prompt h on (v, k) { perform h 0; } in"
+                                     " { perform h 0; }"));
+        }
+
+        /* `on return` applies when a RESUMPTION completes, because a deep
+         * resumption is a continuation of the handled computation.  This is
+         * what makes a state handler's (value, store) pair possible
+         */
+        TEST_CASE("VsmDeep-on-return-applies-to-resumption", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { k(1); }"
+                                   " on return (x) { x * 10; } in { perform h 0; }")
+                    == 10);
+        }
+
+        /* and normal completion is unchanged by any of it */
+        TEST_CASE("VsmDeep-normal-return-unchanged", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { 0; }"
+                                   " on return (x) { x * 10; } in { 7; }")
+                    == 70);
         }
 
     } /*namespace ut*/
