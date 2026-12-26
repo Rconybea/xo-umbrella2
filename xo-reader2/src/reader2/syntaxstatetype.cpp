@@ -21,8 +21,8 @@ namespace xo {
                 return "lambdaexpr";
             case syntaxstatetype::promptexpr:
                 return "promptexpr";
-            case syntaxstatetype::shiftexpr:
-                return "shiftexpr";
+            case syntaxstatetype::captureexpr:
+                return "captureexpr";
             case syntaxstatetype::ifelseexpr:
                 return "ifelseexpr";
             case syntaxstatetype::sequence:

@@ -124,16 +124,16 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
-    TARGET xo-reader2-facetimpl-syntaxstatemachine-shiftssm
+    TARGET xo-reader2-facetimpl-syntaxstatemachine-capturessm
     FACET_PKG xo_reader2
-    INPUT idl/ISyntaxStateMachine_DShiftSsm.json5
+    INPUT idl/ISyntaxStateMachine_DCaptureSsm.json5
 )
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
-    TARGET xo-reader2-facetimpl-printable-shiftssm
+    TARGET xo-reader2-facetimpl-printable-capturessm
     FACET_PKG xo_printable2
-    INPUT idl/IPrintable_DShiftSsm.json5
+    INPUT idl/IPrintable_DCaptureSsm.json5
 )
 
 # ----------------------------------------------------------------

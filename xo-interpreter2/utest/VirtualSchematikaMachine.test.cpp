@@ -11,7 +11,7 @@
 #include <xo/expression2/ApplyExpr.hpp>
 #include <xo/expression2/Constant.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
-#include <xo/expression2/ShiftExpr.hpp>
+#include <xo/expression2/CaptureExpr.hpp>
 #include <xo/object2/Array.hpp>
 #include <xo/object2/Boolean.hpp>
 #include <xo/object2/Float.hpp>
@@ -38,7 +38,7 @@ namespace xo {
     using xo::scm::DConstant;
     using xo::scm::DDelimitedContinuation;
     using xo::scm::DSequenceExpr;
-    using xo::scm::DShiftExpr;
+    using xo::scm::DCaptureExpr;
     using xo::scm::DVsmSeqContFrame;
     using xo::scm::TypeRef;
     using xo::scm::VsmInstr;
@@ -651,7 +651,7 @@ namespace xo {
         }
         /* .xo-backlog/delimited-continuations/issues/03 step 4.
          *
-         * No surface syntax reaches a continuation value until shift lands, so
+         * No surface syntax reaches a continuation value until capture lands, so
          * these build DDelimitedContinuation by hand and apply it through the
          * ordinary apply path
          */
@@ -690,8 +690,8 @@ namespace xo {
             }
         } /*namespace*/
 
-        /* the empty continuation: prompt k { shift k }, where nothing follows
-         * the shift inside the body.  k v re-instates the delimiter, resumes
+        /* the empty continuation: prompt k { capture k }, where nothing follows
+         * the capture inside the body.  k v re-instates the delimiter, resumes
          * with nothing to run, and so returns v to k's own caller -- which is
          * what makes k behave as a function rather than as a jump
          */
@@ -724,7 +724,7 @@ namespace xo {
                     == 9);
         }
 
-        /* prompt k { shift k; 20; 30; }: the captured segment is the seq-cont
+        /* prompt k { capture k; 20; 30; }: the captured segment is the seq-cont
          * frame for the rest of the body, so k v evaluates 20 then 30 and
          * yields 30 for any v.
          *
@@ -776,14 +776,12 @@ namespace xo {
                 REQUIRE(template_frame->i_seq() == 0);
             }
         }
-        /* .xo-backlog/delimited-continuations/issues/04: DShiftExpr exists as a
-         * type so the parser and printers can be built against it; capture
-         * does not exist yet.  Evaluating one THROWS rather than aborting, so
-         * the diagnostic is catchable and this is assertable -- an abort next
-         * to a throw is the worse of the two, see
-         * .xo-backlog/xo-expression2/issues/02
+        /* a capture with no enclosing prompt is a USER error, not an
+         * interpreter defect: the prompt it names could have been established
+         * by a caller, so the parser accepts it (issues/05) and the evaluator
+         * rejects it.  A DRuntimeError in value_, not a throw
          */
-        TEST_CASE("VsmShiftExpr-eval-throws", "[interpreter2][VSM][delimited]")
+        TEST_CASE("VsmCaptureExpr-no-enclosing-prompt", "[interpreter2][VSM][delimited]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();
             constexpr bool c_debug_flag = false;
@@ -793,25 +791,109 @@ namespace xo {
 
             auto mm = fixture.vsm_->allocator();
 
-            auto shift_expr
-                = DShiftExpr::make(mm, fixture.vsm_->stringtable()->intern("k"));
+            auto capture_expr
+                = DCaptureExpr::make(mm, fixture.vsm_->stringtable()->intern("k"));
 
-            REQUIRE(shift_expr.data());
+            REQUIRE(capture_expr.data());
 
-            /* the name reaches the diagnostic: a shift that cannot be
-             * evaluated should still say WHICH prompt it wanted
-             */
-            REQUIRE_THROWS_WITH(fixture.vsm_->start_eval(shift_expr),
-                                Catch::Contains("prompt_name")
-                                && Catch::Contains("not implemented"));
+            const VsmResult & res = fixture.vsm_->start_eval(capture_expr);
+
+            REQUIRE(res.is_error());
         }
         /* end to end from TEXT: the tokenizer must recognise the keyword, the
-         * parser must build a DShiftExpr inside the prompt body, and the vsm
-         * must reach _do_eval_shift_op.  The hand-built cases above exercise
-         * none of the first two -- they start from Token values or from an
-         * expression tree
+         * parser must build a DCaptureExpr inside the prompt body, and the vsm
+         * must capture.  The hand-built cases above exercise none of the first
+         * two -- they start from Token values or from an expression tree.
+         *
+         * `capture k` RETURNS the continuation and control carries on, so the
+         * body's value -- and hence the prompt's -- is the continuation itself
          */
-        TEST_CASE("VsmShiftExpr-from-source-throws", "[interpreter2][VSM][delimited]")
+        TEST_CASE("VsmCaptureExpr-captures-from-source", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                auto k = obj<AGCObject,DDelimitedContinuation>::from(*res.value());
+
+                REQUIRE(k);
+                REQUIRE(k->prompt_name());
+                REQUIRE(std::string_view(*k->prompt_name()) == std::string_view("k"));
+
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt k { capture k; }",
+                                  verify_fn);
+        }
+
+        /* capture it, keep it, invoke it -- twice.
+         *
+         * `prompt k { capture k; }` yields the continuation, so binding it makes
+         * k reachable after the prompt has returned.  Invoking it resumes the
+         * captured segment, which here is just "finish the body and return
+         * through the delimiter", so `kk v` is v.
+         *
+         * The SECOND invocation is the point: it proves the capture-time copy
+         * and the invocation-time copy are both doing their jobs.  Ordinary
+         * control already ran through the original frames on the way out of
+         * the prompt -- the seq frame's i_seq was advanced to completion --
+         * so without the capture-time copy the template would be spent before
+         * the first invocation, and without the per-invocation copy it would
+         * be spent after it
+         */
+        TEST_CASE("VsmCaptureExpr-capture-then-invoke-twice", "[interpreter2][VSM][delimited]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            vsm_multi_utest_pattern(c_debug_flag,
+                                    ArenaNameStr::from_cstr(testname.c_str()),
+                "def kk = prompt k { capture k; }; kk(5); kk(7);",
+                {
+                    [](const VsmResultExt & res) {
+                        /* a define evaluates to the symbol it bound */
+                        auto x = obj<AGCObject,DUniqueString>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(strcmp(x->chars(), "kk") == 0);
+                        return true;
+                    },
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DInteger>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(x->value() == 5);
+                        return true;
+                    },
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DInteger>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(x->value() == 7);
+                        return true;
+                    }
+                });
+        }
+
+        /* k is the continuation of the prompt BODY, not of the prompt itself.
+         *
+         * The exit frame pushed by _do_call_delim_cont_op restores the
+         * invoker's registers, but is deliberately NOT placed on
+         * prompt_stack_.  So a `capture p` reached INSIDE a resumption
+         * resolves against the invoker's prompts -- here, none -- rather than
+         * against a prompt the invocation conjured up for itself.
+         *
+         * That is the composable (control-flavoured) k.  Re-installing the
+         * prompt instead would give the shift-flavoured k, which is strictly
+         * less primitive: `prompt p { k v }` recovers it, while nothing
+         * recovers composability from a baked-in re-install.
+         *
+         * This is the ONLY test that can see the difference -- every other
+         * resumption here is empty of captures -- so it is what pins the
+         * decision (RC, 2026-12-25)
+         */
+        TEST_CASE("VsmDelimitedContinuation-does-not-reinstate-prompt",
+                  "[interpreter2][VSM][delimited]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();
             constexpr bool c_debug_flag = false;
@@ -819,10 +901,52 @@ namespace xo {
             VsmFixture fixture(ArenaNameStr::from_cstr(testname.c_str()), c_debug_flag);
             fixture.vsm_->begin_interactive_session();
 
-            REQUIRE_THROWS_WITH
-                (fixture.vsm_->read_eval_print(span_type::from_cstr("prompt k { shift k; };\n"),
-                                               false /*eof*/),
-                 Catch::Contains("prompt_name") && Catch::Contains("not implemented"));
+            auto mm = fixture.vsm_->allocator();
+            const DUniqueString * p_name = fixture.vsm_->stringtable()->intern("p");
+
+            /* body remainder: { 10; capture p; } resumed at element 0, so the
+             * resumption goes on to evaluate `capture p`
+             */
+            DSequenceExpr * seq = DSequenceExpr::_make_empty(mm);
+            seq->push_back(mm,
+                           obj<AExpression>(DConstant::make(mm,
+                                                            DInteger::box<AGCObject>(mm, 10))));
+            seq->push_back(mm, obj<AExpression>(DCaptureExpr::make(mm, p_name)));
+
+            auto template_frame
+                = DVsmSeqContFrame::make(mm,
+                                         obj<AGCObject>() /*parent: supplied by the splice*/,
+                                         VsmInstr::c_prompt_cont /*cont*/,
+                                         seq,
+                                         0 /*i_seq*/);
+
+            auto k = obj<AGCObject,DDelimitedContinuation>
+                (DDelimitedContinuation::make(mm,
+                                              p_name,
+                                              template_frame,
+                                              nullptr /*template_prompt_stack*/,
+                                              VsmInstr::c_seq_cont /*resume_pc*/,
+                                              VsmInstr::c_sentinel /*resume_cont*/,
+                                              1 /*n_frame*/));
+
+            /* invoked with no prompt p anywhere in the invoker's context */
+            auto apply = DApplyExpr::scaffold(mm,
+                                              TypeRef(),
+                                              obj<AExpression>(DConstant::make(mm, k)),
+                                              1 /*n_args*/);
+            apply->assign_arg(0,
+                              obj<AExpression>(DConstant::make(mm,
+                                                               DInteger::box<AGCObject>(mm, 0))));
+
+            const VsmResult & res
+                = fixture.vsm_->start_eval(obj<AExpression>
+                                           (obj<AExpression,DApplyExpr>(apply)));
+
+            /* the capture in the resumption finds no prompt p.  Were the
+             * delimiter re-instated, it would find THAT and yield a
+             * continuation instead
+             */
+            REQUIRE(res.is_error());
         }
 
     } /*namespace ut*/

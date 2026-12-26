@@ -18,9 +18,9 @@ namespace xo::scm {
      *
      *  Represents a function of type (any -> any).
      *  Invoking the function executes the continuation up to its endpoint.
-     *  Produced by evaluating a ShiftExpr.
+     *  Produced by evaluating a CaptureExpr.
      *
-     *  Note also that after a shift returns, ordinary control continues through
+     *  Note also that after a capture returns, ordinary control continues through
      *  the original continuation at that point, and so mutates the original
      *  span of stack frames.  A delimited continuation needs to have copied these
      *  frames before the original thread of control perturbs them.

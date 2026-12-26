@@ -1,4 +1,4 @@
-/** @file DShiftSsm.hpp
+/** @file DCaptureSsm.hpp
  *
  *  Author: Roland Conybeare
  **/
@@ -6,7 +6,7 @@
 #pragma once
 
 #include "xo/reader2/DSyntaxStateMachine.hpp"
-#include <xo/expression2/DShiftExpr.hpp>
+#include <xo/expression2/DCaptureExpr.hpp>
 #include <xo/stringtable2/DUniqueString.hpp>
 
 namespace xo {
@@ -16,44 +16,44 @@ namespace xo {
         /**
          * @text
          *
-         *   shift name
+         *   capture name
          *  ^     ^   ^
-         *  |     |   sh_2 = (done)
-         *  |     sh_1:expect_symbol
-         *  sh_0
+         *  |     |   ca_2 = (done)
+         *  |     ca_1:expect_symbol
+         *  ca_0
          *
-         *  sh_0 --on_shift_token()--> sh_1
-         *  sh_1 --on_parsed_symbol()--> sh_2, and pops: (done)
+         *  ca_0 --on_capture_token()--> ca_1
+         *  ca_1 --on_parsed_symbol()--> ca_2, and pops: (done)
          *
          * @endtext
          *
-         *  Note there is no body: a shift is complete once its name is in.
+         *  Note there is no body: a capture is complete once its name is in.
          *  That makes it the first expression ssm to finish inside
          *  on_parsed_symbol() rather than on_parsed_expression().
          **/
-        enum class shiftstatetype {
+        enum class capturestatetype {
             invalid = -1,
 
-            sh_0,
-            sh_1,
-            sh_2,
+            ca_0,
+            ca_1,
+            ca_2,
 
-            n_shiftstatetype
+            n_capturestatetype
         };
 
         extern const char *
-        shiftstatetype_descr(shiftstatetype x);
+        capturestatetype_descr(capturestatetype x);
 
-        /** @class DShiftSsm
-         *  @brief parsing state-machine for a shift-expression
+        /** @class DCaptureSsm
+         *  @brief parsing state-machine for a capture-expression
          *
-         *  Assembles a DShiftExpr, which captures the delimited continuation
+         *  Assembles a DCaptureExpr, which captures the delimited continuation
          *  ending at a named prompt.  See
          *  .xo-backlog/delimited-continuations/issues/05
          **/
-        class DShiftSsm : public DSyntaxStateMachine<DShiftSsm> {
+        class DCaptureSsm : public DSyntaxStateMachine<DCaptureSsm> {
         public:
-            using Super = DSyntaxStateMachine<DShiftSsm>;
+            using Super = DSyntaxStateMachine<DCaptureSsm>;
             using AGCObjectVisitor = xo::mm::AGCObjectVisitor;
             using VisitReason = xo::mm::VisitReason;
             using AAllocator = xo::mm::AAllocator;
@@ -61,33 +61,33 @@ namespace xo {
             using TypeDescr = xo::reflect::TypeDescr;
 
         public:
-            /** @defgroup scm-shiftssm-ctors **/
+            /** @defgroup scm-capturessm-ctors **/
             ///@{
 
-            DShiftSsm();
+            DCaptureSsm();
 
             /** create instance using memory from @p parser_mm **/
-            static obj<ASyntaxStateMachine,DShiftSsm> make(DArena & parser_mm);
+            static obj<ASyntaxStateMachine,DCaptureSsm> make(DArena & parser_mm);
 
             /** create instance using memory from @p parser_mm **/
-            static DShiftSsm * _make(DArena & parser_mm);
+            static DCaptureSsm * _make(DArena & parser_mm);
 
             ///@}
-            /** @defgroup scm-shiftssm-methods **/
+            /** @defgroup scm-capturessm-methods **/
             ///@{
 
-            static const char * ssm_classname() { return "DShiftSsm"; }
+            static const char * ssm_classname() { return "DCaptureSsm"; }
 
             static void start(ParserStateMachine * p_psm);
 
-            /** update ssm on shift keyword token @p tk,
+            /** update ssm on capture keyword token @p tk,
              *  with overall parser state in @p p_psm
              **/
-            void on_shift_token(const Token & tk,
+            void on_capture_token(const Token & tk,
                                 ParserStateMachine * p_psm);
 
             ///@}
-            /** @defgroup scm-shiftssm-syntaxstatemachine-facet **/
+            /** @defgroup scm-capturessm-syntaxstatemachine-facet **/
             ///@{
 
             /** identify this nested state machine **/
@@ -109,14 +109,14 @@ namespace xo {
                                   ParserStateMachine * p_psm);
 
             ///@}
-            /** @defgroup scm-shiftssm-printable-facet **/
+            /** @defgroup scm-capturessm-printable-facet **/
             ///@{
 
             /** structured pretty-printing: render into @p sink **/
             void pretty(xo::pp::PpSink & sink) const;
 
             ///@}
-            /** @defgroup scm-shiftssm-gc-support gc support methods **/
+            /** @defgroup scm-capturessm-gc-support gc support methods **/
             ///@{
 
             /** gc support: visit gc-aware child pointers **/
@@ -127,17 +127,17 @@ namespace xo {
 
         private:
             /** parsing state-machine state **/
-            shiftstatetype shstate_ = shiftstatetype::sh_0;
+            capturestatetype castate_ = capturestatetype::ca_0;
 
-            /** prompt name, interned, once sh_1 completes **/
+            /** prompt name, interned, once ca_1 completes **/
             const DUniqueString * prompt_name_ = nullptr;
         };
 
     } /*namespace scm*/
 
     namespace pp {
-        XO_PRETTIFIER_DECLARE(xo::scm::shiftstatetype);
+        XO_PRETTIFIER_DECLARE(xo::scm::capturestatetype);
     }
 } /*namespace xo*/
 
-/* end DShiftSsm.hpp */
+/* end DCaptureSsm.hpp */

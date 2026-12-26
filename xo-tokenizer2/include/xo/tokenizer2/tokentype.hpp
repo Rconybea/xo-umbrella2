@@ -46,7 +46,7 @@ namespace xo {
          *      prompt k_1 {
          *        ...
          *          let
-         *            k = shift(k_1);
+         *            k = capture k_1;
          *          in
          *            ...
          *      }
@@ -167,8 +167,8 @@ namespace xo {
             /** keyword @c 'prompt' **/
             tk_prompt,
 
-            /** keyword @c 'shift' **/
-            tk_shift,
+            /** keyword @c 'capture' **/
+            tk_capture,
 
             /** keyword @c 'if' **/
             tk_if,

@@ -52,10 +52,10 @@ set(SELF_SRCS
     IGCObject_DPromptExpr.cpp
     IPrintable_DPromptExpr.cpp
 
-    DShiftExpr.cpp
-    IExpression_DShiftExpr.cpp
-    IGCObject_DShiftExpr.cpp
-    IPrintable_DShiftExpr.cpp
+    DCaptureExpr.cpp
+    IExpression_DCaptureExpr.cpp
+    IGCObject_DCaptureExpr.cpp
+    IPrintable_DCaptureExpr.cpp
 
     DSequenceExpr.cpp
     IExpression_DSequenceExpr.cpp

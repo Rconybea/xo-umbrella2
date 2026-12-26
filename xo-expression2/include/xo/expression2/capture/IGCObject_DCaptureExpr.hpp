@@ -1,14 +1,14 @@
-/** @file IGCObject_DShiftExpr.hpp
+/** @file IGCObject_DCaptureExpr.hpp
  *
  *  Generated automagically from ingredients:
  *  1. code generator:
  *       [xo-facet/codegen/genfacet]
  *     arguments:
- *       --input [idl/IGCObject_DShiftExpr.json5]
+ *       --input [idl/IGCObject_DCaptureExpr.json5]
  *  2. jinja2 template for abstract facet .hpp file:
  *       [iface_facet_repr.hpp.j2]
  *  3. idl for facet methods
- *       [idl/IGCObject_DShiftExpr.json5]
+ *       [idl/IGCObject_DCaptureExpr.json5]
  **/
 
 #pragma once
@@ -16,30 +16,30 @@
 #include "GCObject.hpp"
 #include <xo/alloc2/GCObject.hpp>
 #include <xo/alloc2/Allocator.hpp>
-#include "DShiftExpr.hpp"
+#include "DCaptureExpr.hpp"
 
-namespace xo { namespace scm { class IGCObject_DShiftExpr; } }
+namespace xo { namespace scm { class IGCObject_DCaptureExpr; } }
 
 namespace xo {
     namespace facet {
         template <>
         struct FacetImplementation<xo::mm::AGCObject,
-                                   xo::scm::DShiftExpr>
+                                   xo::scm::DCaptureExpr>
         {
             using ImplType = xo::mm::IGCObject_Xfer
-              <xo::scm::DShiftExpr,
-               xo::scm::IGCObject_DShiftExpr>;
+              <xo::scm::DCaptureExpr,
+               xo::scm::IGCObject_DCaptureExpr>;
         };
     }
 }
 
 namespace xo {
     namespace scm {
-        /** @class IGCObject_DShiftExpr
+        /** @class IGCObject_DCaptureExpr
          **/
-        class IGCObject_DShiftExpr {
+        class IGCObject_DCaptureExpr {
         public:
-            /** @defgroup scm-gcobject-dshiftexpr-type-traits **/
+            /** @defgroup scm-gcobject-dcaptureexpr-type-traits **/
             ///@{
             using size_type = xo::mm::AGCObject::size_type;
             using AAllocator = xo::mm::AGCObject::AAllocator;
@@ -48,18 +48,18 @@ namespace xo {
             using Copaque = xo::mm::AGCObject::Copaque;
             using Opaque = xo::mm::AGCObject::Opaque;
             ///@}
-            /** @defgroup scm-gcobject-dshiftexpr-methods **/
+            /** @defgroup scm-gcobject-dcaptureexpr-methods **/
             ///@{
             // const methods
 
             // non-const methods
             /** move instance using object visitor.
 Arguably abusing the word 'visitor' here **/
-            static Opaque gco_shallow_move(DShiftExpr & self, obj<AGCObjectVisitor> gc) noexcept;
+            static Opaque gco_shallow_move(DCaptureExpr & self, obj<AGCObjectVisitor> gc) noexcept;
             /** Invoke fn.visit_child(iface,data) for each child GCObject pointer.
 Context: provides address of data pointer so it can be updated in place
 when @p fn invokes garbage collector reentry point **/
-            static void visit_gco_children(DShiftExpr & self, VisitReason reason, obj<AGCObjectVisitor> fn) noexcept;
+            static void visit_gco_children(DCaptureExpr & self, VisitReason reason, obj<AGCObjectVisitor> fn) noexcept;
             ///@}
         };
 

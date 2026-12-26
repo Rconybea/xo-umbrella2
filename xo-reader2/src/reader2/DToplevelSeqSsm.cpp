@@ -11,7 +11,7 @@
 #include "LambdaSsm.hpp"
 #include "ParenSsm.hpp"
 #include "PromptSsm.hpp"
-#include "ShiftSsm.hpp"
+#include "CaptureSsm.hpp"
 #include "ProgressSsm.hpp"
 #include "QuoteSsm.hpp"
 #include "VarRef.hpp"
@@ -144,8 +144,8 @@ namespace xo {
                 this->on_prompt_token(tk, p_psm);
                 return;
 
-            case tokentype::tk_shift:
-                this->on_shift_token(tk, p_psm);
+            case tokentype::tk_capture:
+                this->on_capture_token(tk, p_psm);
                 return;
 
             case tokentype::tk_if:
@@ -326,18 +326,18 @@ namespace xo {
         }
 
         void
-        DToplevelSeqSsm::on_shift_token(const Token & tk,
+        DToplevelSeqSsm::on_capture_token(const Token & tk,
                                         ParserStateMachine * p_psm)
         {
-            /* same reasoning as on_prompt_token: a shift is an expression, so
-             * the interactive toplevel admits it and batch does not.  A shift
+            /* same reasoning as on_prompt_token: a capture is an expression, so
+             * the interactive toplevel admits it and batch does not.  A capture
              * with no enclosing prompt parses fine here and fails at
              * evaluation -- the prompt it names could have been established
              * by a caller, so this cannot be decided at parse time
              */
             switch (seqtype_) {
             case exprseqtype::toplevel_interactive:
-                DShiftSsm::start(p_psm);
+                DCaptureSsm::start(p_psm);
                 return;
             case exprseqtype::toplevel_batch:
                 break;

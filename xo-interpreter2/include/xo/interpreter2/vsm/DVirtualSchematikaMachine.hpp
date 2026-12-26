@@ -216,11 +216,11 @@ namespace xo {
              **/
             void _do_eval_prompt_op();
 
-            /** evaluate a shift expression.
+            /** evaluate a capture expression.
              *  THROWS: capture is not implemented --
              *  .xo-backlog/delimited-continuations/issues/04
              **/
-            void _do_eval_shift_op();
+            void _do_eval_capture_op();
 
             /** evaluate a sequence expression
              *  Require:

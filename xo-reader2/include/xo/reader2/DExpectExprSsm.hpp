@@ -137,12 +137,12 @@ namespace xo {
             void on_prompt_token(const Token & tk,
                                  ParserStateMachine * p_psm);
 
-            /** update state for this syntax on incoming shift token @p tk,
+            /** update state for this syntax on incoming capture token @p tk,
              *  overall parser state in @p p_psm
              *
-             *  action: start nested shift ssm
+             *  action: start nested capture ssm
              **/
-            void on_shift_token(const Token & tk,
+            void on_capture_token(const Token & tk,
                                 ParserStateMachine * p_psm);
 
             ///@}

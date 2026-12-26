@@ -12,7 +12,7 @@
 #include <xo/expression2/LambdaExpr.hpp>
 #include <xo/expression2/LocalSymtab.hpp>
 #include <xo/expression2/PromptExpr.hpp>
-#include <xo/expression2/ShiftExpr.hpp>
+#include <xo/expression2/CaptureExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
 #include <xo/expression2/Typename.hpp>
 #include <xo/expression2/VarRef.hpp>
@@ -79,9 +79,9 @@ namespace xo {
             FacetRegistry::register_impl<AGCObject, DPromptExpr>();
             FacetRegistry::register_impl<APrintable, DPromptExpr>();
 
-            FacetRegistry::register_impl<AExpression, DShiftExpr>();
-            FacetRegistry::register_impl<AGCObject, DShiftExpr>();
-            FacetRegistry::register_impl<APrintable, DShiftExpr>();
+            FacetRegistry::register_impl<AExpression, DCaptureExpr>();
+            FacetRegistry::register_impl<AGCObject, DCaptureExpr>();
+            FacetRegistry::register_impl<APrintable, DCaptureExpr>();
 
             FacetRegistry::register_impl<AExpression, DIfElseExpr>();
             FacetRegistry::register_impl<AGCObject, DIfElseExpr>();
@@ -149,7 +149,7 @@ namespace xo {
             ok &= gc.install_type(impl_for<AGCObject, DLambdaExpr>());
             ok &= gc.install_type(impl_for<AGCObject, DIfElseExpr>());
             ok &= gc.install_type(impl_for<AGCObject, DPromptExpr>());
-            ok &= gc.install_type(impl_for<AGCObject, DShiftExpr>());
+            ok &= gc.install_type(impl_for<AGCObject, DCaptureExpr>());
             ok &= gc.install_type(impl_for<AGCObject, DSequenceExpr>());
 
             ok &= gc.install_type(impl_for<AGCObject, DLocalSymtab>());

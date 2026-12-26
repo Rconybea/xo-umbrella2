@@ -1,27 +1,27 @@
-/** @file IGCObject_DShiftExpr.cpp
+/** @file IGCObject_DCaptureExpr.cpp
  *
  *  Generated automagically from ingredients:
  *  1. code generator:
  *       [xo-facet/codegen/genfacet]
  *     arguments:
- *       --input [idl/IGCObject_DShiftExpr.json5]
+ *       --input [idl/IGCObject_DCaptureExpr.json5]
  *  2. jinja2 template for abstract facet .hpp file:
  *       [iface_facet_any.hpp.j2]
  *  3. idl for facet methods
- *       [idl/IGCObject_DShiftExpr.json5]
+ *       [idl/IGCObject_DCaptureExpr.json5]
 **/
 
-#include "shift/IGCObject_DShiftExpr.hpp"
+#include "capture/IGCObject_DCaptureExpr.hpp"
 
 namespace xo {
     namespace scm {
         auto
-        IGCObject_DShiftExpr::gco_shallow_move(DShiftExpr & self, obj<AGCObjectVisitor> gc) noexcept -> Opaque
+        IGCObject_DCaptureExpr::gco_shallow_move(DCaptureExpr & self, obj<AGCObjectVisitor> gc) noexcept -> Opaque
         {
             return self.gco_shallow_move(gc);
         }
         auto
-        IGCObject_DShiftExpr::visit_gco_children(DShiftExpr & self, VisitReason reason, obj<AGCObjectVisitor> fn) noexcept -> void
+        IGCObject_DCaptureExpr::visit_gco_children(DCaptureExpr & self, VisitReason reason, obj<AGCObjectVisitor> fn) noexcept -> void
         {
             self.visit_gco_children(reason, fn);
         }
@@ -29,4 +29,4 @@ namespace xo {
     } /*namespace scm*/
 } /*namespace xo*/
 
-/* end IGCObject_DShiftExpr.cpp */
+/* end IGCObject_DCaptureExpr.cpp */

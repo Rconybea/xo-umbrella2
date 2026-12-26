@@ -97,8 +97,8 @@ namespace xo {
              *  overall parser state in @p p_psm
              **/
             void on_prompt_token(const Token & tk, ParserStateMachine * p_psm);
-            /** start a nested shift ssm; see @ref on_prompt_token **/
-            void on_shift_token(const Token & tk, ParserStateMachine * p_psm);
+            /** start a nested capture ssm; see @ref on_prompt_token **/
+            void on_capture_token(const Token & tk, ParserStateMachine * p_psm);
 
             /** update state for this syntax on incoming token @p tk,
              *  overall parser state in @p p_psm

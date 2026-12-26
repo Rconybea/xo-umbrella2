@@ -1,10 +1,10 @@
-/** @file DShiftExpr.test.cpp
+/** @file DCaptureExpr.test.cpp
  *
  *  @author Roland Conybeare, Dec 2026
  **/
 
 #include "init_expression2.hpp"
-#include <xo/expression2/ShiftExpr.hpp>
+#include <xo/expression2/CaptureExpr.hpp>
 #include <xo/gc/X1Collector.hpp>
 #include <xo/stringtable2/StringTable.hpp>
 #include <xo/alloc2/CollectorTypeRegistry.hpp>
@@ -16,7 +16,7 @@
 
 namespace ut {
     using xo::S_expression2_tag;
-    using xo::scm::DShiftExpr;
+    using xo::scm::DCaptureExpr;
     using xo::scm::DUniqueString;
     using xo::scm::StringTable;
     using xo::scm::AExpression;
@@ -40,7 +40,7 @@ namespace ut {
 
     namespace {
         /** a collector sized for a handful of expressions **/
-        X1CollectorConfig shift_test_config(const char * name) {
+        X1CollectorConfig capture_test_config(const char * name) {
             return X1CollectorConfig{
                 .name_ = name,
                 .arena_config_ = ArenaConfig{
@@ -53,11 +53,11 @@ namespace ut {
         }
     } /*namespace*/
 
-    TEST_CASE("DShiftExpr-construct", "[expression2][DShiftExpr]")
+    TEST_CASE("DCaptureExpr-construct", "[expression2][DCaptureExpr]")
     {
         REQUIRE(s_init.evidence());
 
-        X1CollectorConfig cfg = shift_test_config("dshiftexpr_construct");
+        X1CollectorConfig cfg = capture_test_config("dcaptureexpr_construct");
         DX1Collector gc(cfg);
         auto alloc = with_facet<AAllocator>::mkobj(&gc);
         auto coll = with_facet<ACollector>::mkobj(&gc);
@@ -67,19 +67,19 @@ namespace ut {
         StringTable table{1024};
         const DUniqueString * k = table.intern("k");
 
-        auto expr = DShiftExpr::make(alloc, k);
+        auto expr = DCaptureExpr::make(alloc, k);
 
         REQUIRE(expr.data());
         REQUIRE(expr.data()->name() == k);
-        REQUIRE(expr.data()->extype() == exprtype::shift);
+        REQUIRE(expr.data()->extype() == exprtype::capture);
 
-        /* the value of a shift is whatever resumes its continuation, so it is
+        /* the value of a capture is whatever resumes its continuation, so it is
          * unresolved here -- the TypeRef carries a type variable, not a type
          */
         REQUIRE(expr.data()->valuetype() == nullptr);
 
         /* the facets must be reachable THROUGH THE REGISTRY, not merely by the
-         * obj<APrintable,DShiftExpr> ctor, which binds the impl statically.
+         * obj<APrintable,DCaptureExpr> ctor, which binds the impl statically.
          * An enclosing expression's pretty() converts its children this way --
          * see DPromptExpr::pretty -- so a missing register_impl shows up here
          * and nowhere else
@@ -98,28 +98,28 @@ namespace ut {
     }
 
     /* make_empty() is what a parser scaffolds before it has seen the name */
-    TEST_CASE("DShiftExpr-make-empty", "[expression2][DShiftExpr]")
+    TEST_CASE("DCaptureExpr-make-empty", "[expression2][DCaptureExpr]")
     {
         REQUIRE(s_init.evidence());
 
-        X1CollectorConfig cfg = shift_test_config("dshiftexpr_empty");
+        X1CollectorConfig cfg = capture_test_config("dcaptureexpr_empty");
         DX1Collector gc(cfg);
         auto alloc = with_facet<AAllocator>::mkobj(&gc);
         auto coll = with_facet<ACollector>::mkobj(&gc);
 
         REQUIRE(CollectorTypeRegistry::instance().install_types(coll));
 
-        DShiftExpr * expr = DShiftExpr::_make_empty(alloc);
+        DCaptureExpr * expr = DCaptureExpr::_make_empty(alloc);
 
         REQUIRE(expr);
         REQUIRE(expr->name() == nullptr);
-        REQUIRE(expr->extype() == exprtype::shift);
+        REQUIRE(expr->extype() == exprtype::capture);
 
         /* and rendering one does not reach through the null name */
         const std::string s = toppstr(PpConfig::scratch_plain(200),
-                                      obj<APrintable,DShiftExpr>(expr));
+                                      obj<APrintable,DCaptureExpr>(expr));
 
-        REQUIRE(s.find("DShiftExpr") != std::string::npos);
+        REQUIRE(s.find("DCaptureExpr") != std::string::npos);
     }
 
     /* the name must render as TEXT.  Handing field() the DUniqueString *
@@ -127,11 +127,11 @@ namespace ut {
      * .xo-backlog/xo-interpreter2/issues/01 -- and that defect is invisible
      * to a test that only checks the render is non-empty
      */
-    TEST_CASE("DShiftExpr-renders-name-as-text", "[expression2][DShiftExpr]")
+    TEST_CASE("DCaptureExpr-renders-name-as-text", "[expression2][DCaptureExpr]")
     {
         REQUIRE(s_init.evidence());
 
-        X1CollectorConfig cfg = shift_test_config("dshiftexpr_render");
+        X1CollectorConfig cfg = capture_test_config("dcaptureexpr_render");
         DX1Collector gc(cfg);
         auto alloc = with_facet<AAllocator>::mkobj(&gc);
         auto coll = with_facet<ACollector>::mkobj(&gc);
@@ -140,16 +140,16 @@ namespace ut {
 
         StringTable table{1024};
 
-        DShiftExpr * expr = DShiftExpr::_make(alloc, table.intern("kont"));
+        DCaptureExpr * expr = DCaptureExpr::_make(alloc, table.intern("kont"));
 
         REQUIRE(expr);
 
         const std::string s = toppstr(PpConfig::scratch_plain(200),
-                                      obj<APrintable,DShiftExpr>(expr));
+                                      obj<APrintable,DCaptureExpr>(expr));
 
         INFO(s);
 
-        REQUIRE(s.find("DShiftExpr") != std::string::npos);
+        REQUIRE(s.find("DCaptureExpr") != std::string::npos);
         REQUIRE(s.find("\"kont\"") != std::string::npos);
 
         /* no pointer anywhere in the render.  The :id of the TypeRef's type
@@ -160,4 +160,4 @@ namespace ut {
     }
 }
 
-/* end DShiftExpr.test.cpp */
+/* end DCaptureExpr.test.cpp */

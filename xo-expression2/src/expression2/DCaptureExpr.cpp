@@ -1,9 +1,9 @@
-/** @file DShiftExpr.cpp
+/** @file DCaptureExpr.cpp
  *
  *  @author Roland Conybeare, Dec 2026
  **/
 
-#include "ShiftExpr.hpp"
+#include "CaptureExpr.hpp"
 #include "exprtype.hpp"
 #include <xo/stringtable2/UniqueString.hpp>
 #include <xo/printable2/Printable.hpp>
@@ -16,90 +16,90 @@ namespace xo::scm {
     using xo::reflect::TypeDescr;
     using xo::reflect::typeseq;
 
-    DShiftExpr::DShiftExpr(TypeRef shift_tref,
+    DCaptureExpr::DCaptureExpr(TypeRef capture_tref,
                            const DUniqueString * prompt_name)
-        : typeref_{shift_tref},
+        : typeref_{capture_tref},
           prompt_name_{prompt_name}
     {
     }
 
-    obj<AExpression,DShiftExpr>
-    DShiftExpr::make(obj<AAllocator> mm,
+    obj<AExpression,DCaptureExpr>
+    DCaptureExpr::make(obj<AAllocator> mm,
                      const DUniqueString * prompt_name)
     {
-        return obj<AExpression,DShiftExpr>
+        return obj<AExpression,DCaptureExpr>
             (_make(mm, prompt_name));
     }
 
-    DShiftExpr *
-    DShiftExpr::_make(obj<AAllocator> mm,
+    DCaptureExpr *
+    DCaptureExpr::_make(obj<AAllocator> mm,
                       const DUniqueString * prompt_name)
     {
         // note: prompt_name may be null here.
 
-        void * mem = mm.alloc(typeseq::id<DShiftExpr>(), sizeof(DShiftExpr));
+        void * mem = mm.alloc(typeseq::id<DCaptureExpr>(), sizeof(DCaptureExpr));
 
-        /* the value of a shift is whatever its continuation is resumed with,
+        /* the value of a capture is whatever its continuation is resumed with,
          * so there is nothing to resolve here; leave a typevar for type
          * checking/inference later.  Same shape as DPromptExpr::_make
          */
         auto prefix = TypeRef::prefix_type::from_chars("sh");
         TypeRef tref = TypeRef::dwim(prefix, nullptr);
 
-        return new (mem) DShiftExpr(tref, prompt_name);
+        return new (mem) DCaptureExpr(tref, prompt_name);
     }
 
-    obj<AExpression,DShiftExpr>
-    DShiftExpr::make_empty(obj<AAllocator> mm)
+    obj<AExpression,DCaptureExpr>
+    DCaptureExpr::make_empty(obj<AAllocator> mm)
     {
-        return obj<AExpression,DShiftExpr>
+        return obj<AExpression,DCaptureExpr>
             (_make_empty(mm));
     }
 
-    DShiftExpr *
-    DShiftExpr::_make_empty(obj<AAllocator> mm)
+    DCaptureExpr *
+    DCaptureExpr::_make_empty(obj<AAllocator> mm)
     {
         return _make(mm, nullptr);
     }
 
     const DUniqueString *
-    DShiftExpr::name() const noexcept
+    DCaptureExpr::name() const noexcept
     {
         return prompt_name_;
     }
 
     exprtype
-    DShiftExpr::extype() const noexcept
+    DCaptureExpr::extype() const noexcept
     {
-        return exprtype::shift;
+        return exprtype::capture;
     }
 
     TypeRef
-    DShiftExpr::typeref() const noexcept
+    DCaptureExpr::typeref() const noexcept
     {
         return typeref_;
     }
 
     TypeDescr
-    DShiftExpr::valuetype() const noexcept
+    DCaptureExpr::valuetype() const noexcept
     {
         return typeref_.td();
     }
 
     void
-    DShiftExpr::assign_valuetype(TypeDescr td) noexcept
+    DCaptureExpr::assign_valuetype(TypeDescr td) noexcept
     {
         typeref_.resolve(td);
     }
 
-    DShiftExpr *
-    DShiftExpr::gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept
+    DCaptureExpr *
+    DCaptureExpr::gco_shallow_move(obj<AGCObjectVisitor> gc) noexcept
     {
         return gc.std_move_for(this);
     }
 
     void
-    DShiftExpr::visit_gco_children(VisitReason reason,
+    DCaptureExpr::visit_gco_children(VisitReason reason,
                                    obj<AGCObjectVisitor> gc) noexcept
     {
         typeref_.visit_gco_children(reason, gc);
@@ -108,7 +108,7 @@ namespace xo::scm {
     }
 
     void
-    DShiftExpr::pretty(xo::pp::PpSink & sink) const
+    DCaptureExpr::pretty(xo::pp::PpSink & sink) const
     {
         /* named local: field() captures BY REFERENCE (pretty_struct.hpp).
          *
@@ -122,10 +122,10 @@ namespace xo::scm {
                            : std::string_view(""));
         const auto qname = xo::pp::quot(name);
 
-        sink.pretty_struct("DShiftExpr",
+        sink.pretty_struct("DCaptureExpr",
                            xo::pp::field("typeref", typeref_),
                            xo::pp::field("name", qname));
     }
 }
 
-/* end DShiftExpr.cpp */
+/* end DCaptureExpr.cpp */

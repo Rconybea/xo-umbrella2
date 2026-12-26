@@ -2,7 +2,7 @@
     mode: "implementation",
     output_cpp_dir: "src/expression2",
     output_hpp_dir: "include/xo/expression2",
-    output_impl_subdir: "shift",
+    output_impl_subdir: "capture",
     includes: [
         "<xo/alloc2/GCObject.hpp>",
         "<xo/alloc2/Allocator.hpp>"
@@ -11,8 +11,8 @@
     namespace1: "xo",
     namespace2: "scm",
     facet_idl: "idl/GCObject.json5",
-    brief: "provide AGCObject interface for DShiftExpr",
+    brief: "provide AGCObject interface for DCaptureExpr",
     using_doxygen: true,
-    repr: "DShiftExpr",
-    doc: [ "implement AGCObject for DShiftExpr" ],
+    repr: "DCaptureExpr",
+    doc: [ "implement AGCObject for DCaptureExpr" ],
 }

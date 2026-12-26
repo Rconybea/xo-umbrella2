@@ -316,23 +316,23 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
-    TARGET xo-expression2-facetimpl-expression-shiftexpr
+    TARGET xo-expression2-facetimpl-expression-captureexpr
     FACET_PKG xo_expression2
-    INPUT idl/IExpression_DShiftExpr.json5
+    INPUT idl/IExpression_DCaptureExpr.json5
 )
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
-    TARGET xo-expression2-facetimpl-gcobject-shiftexpr
+    TARGET xo-expression2-facetimpl-gcobject-captureexpr
     FACET_PKG xo_alloc2
-    INPUT idl/IGCObject_DShiftExpr.json5
+    INPUT idl/IGCObject_DCaptureExpr.json5
 )
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
-    TARGET xo-expression2-facetimpl-printable-shiftexpr
+    TARGET xo-expression2-facetimpl-printable-captureexpr
     FACET_PKG xo_printable2
-    INPUT idl/IPrintable_DShiftExpr.json5
+    INPUT idl/IPrintable_DCaptureExpr.json5
 )
 
 # ----------------------------------------------------------------

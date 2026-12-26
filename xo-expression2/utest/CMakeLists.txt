@@ -10,7 +10,7 @@ set(UTEST_SRCS
     DDefineExpr.test.cpp
     DIfElseExpr.test.cpp
     DSequenceExpr.test.cpp
-    DShiftExpr.test.cpp
+    DCaptureExpr.test.cpp
     printable_render.test.cpp
 )
 

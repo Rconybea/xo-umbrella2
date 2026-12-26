@@ -17,8 +17,8 @@ namespace xo::scm {
      *  @brief Names the endpoint of a delimited continuation
      *
      *  A PromptExpr marks the named endpoint of a delimited continuation.
-     *  A matching ShiftExpr marks the beginning of that continuation,
-     *  see ShiftExpr
+     *  A matching CaptureExpr marks the beginning of that continuation,
+     *  see CaptureExpr
      **/
     class DPromptExpr {
     public:

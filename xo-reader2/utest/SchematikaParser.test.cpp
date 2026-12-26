@@ -13,7 +13,7 @@
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/expression2/IfElseExpr.hpp>
 #include <xo/expression2/PromptExpr.hpp>
-#include <xo/expression2/ShiftExpr.hpp>
+#include <xo/expression2/CaptureExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
 #include <xo/expression2/VarRef.hpp>
 #include <xo/procedure2/Primitive_gco_2_gco_gco.hpp>
@@ -42,7 +42,7 @@ namespace xo {
     using xo::scm::DDefineExpr;
     using xo::scm::DIfElseExpr;
     using xo::scm::DPromptExpr;
-    using xo::scm::DShiftExpr;
+    using xo::scm::DCaptureExpr;
     using xo::scm::DSequenceExpr;
     using xo::scm::DApplyExpr;
     using xo::scm::DVarRef;
@@ -2316,20 +2316,20 @@ namespace xo {
             test_driver(testname, &test_batch_prompt_no_body, c_debug_flag_v);
         }
 
-        /** `def foo = shift k;`
+        /** `def foo = capture k;`
          *
-         *  shift in rhs position, which is DExpectExprSsm's.  A shift has NO
-         *  body, so DShiftSsm completes inside on_parsed_symbol() -- the
+         *  capture in rhs position, which is DExpectExprSsm's.  A capture has NO
+         *  body, so DCaptureSsm completes inside on_parsed_symbol() -- the
          *  semicolon that follows belongs to the enclosing define, not to the
-         *  shift.  That is the one structural difference from prompt, and the
+         *  capture.  That is the one structural difference from prompt, and the
          *  thing this test is really pinning.
          *
-         *  Note `shift k` with no enclosing prompt is accepted here: the
+         *  Note `capture k` with no enclosing prompt is accepted here: the
          *  prompt it names may be established by a caller, so the error is
          *  the evaluator's, not the parser's.
          **/
         void
-        test_batch_shift_rhs(ParserFixture * fixture)
+        test_batch_capture_rhs(ParserFixture * fixture)
         {
             scope log(XO_DEBUG_(fixture->debug_flag_));
 
@@ -2341,7 +2341,7 @@ namespace xo {
                 /* [0] */ Token::def_token(),
                 /* [1] */ Token::symbol_token("foo"),
                 /* [2] */ Token::singleassign_token(),
-                /* [3] */ Token::shift_token(),
+                /* [3] */ Token::capture_token(),
                 /* [4] */ Token::symbol_token("k"),
                 /* [5] */ Token::semicolon_token(),
             };
@@ -2353,34 +2353,34 @@ namespace xo {
                 auto def_expr = obj<AExpression,DDefineExpr>::from(result.result_expr());
                 REQUIRE(def_expr);
 
-                auto shift_expr
-                    = obj<AExpression,DShiftExpr>::from(def_expr->rhs());
-                REQUIRE(shift_expr);
+                auto capture_expr
+                    = obj<AExpression,DCaptureExpr>::from(def_expr->rhs());
+                REQUIRE(capture_expr);
 
-                REQUIRE(shift_expr->name());
-                REQUIRE(std::string_view(*shift_expr->name()) == std::string_view("k"));
+                REQUIRE(capture_expr->name());
+                REQUIRE(std::string_view(*capture_expr->name()) == std::string_view("k"));
             }
 
             log && fixture->log_memory_layout(&log);
         }
 
-        TEST_CASE("SchematikaParser-batch-shift-rhs",
-                  "[reader2][SchematikaParser][shift]")
+        TEST_CASE("SchematikaParser-batch-capture-rhs",
+                  "[reader2][SchematikaParser][capture]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();
 
             constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
-            test_driver(testname, &test_batch_shift_rhs, c_debug_flag_v);
+            test_driver(testname, &test_batch_capture_rhs, c_debug_flag_v);
         }
 
-        /** `def foo = prompt k { shift k; };`
+        /** `def foo = prompt k { capture k; };`
          *
-         *  the shape the whole effort is for: a shift inside the body of the
+         *  the shape the whole effort is for: a capture inside the body of the
          *  prompt that delimits it.  Asserts the nesting, which is what makes
          *  the two ssms composable rather than merely individually correct
          **/
         void
-        test_batch_shift_in_prompt(ParserFixture * fixture)
+        test_batch_capture_in_prompt(ParserFixture * fixture)
         {
             scope log(XO_DEBUG_(fixture->debug_flag_));
 
@@ -2395,7 +2395,7 @@ namespace xo {
                 /* [3] */ Token::prompt_token(),
                 /* [4] */ Token::symbol_token("k"),
                 /* [5] */ Token::leftbrace_token(),
-                /* [6] */ Token::shift_token(),
+                /* [6] */ Token::capture_token(),
                 /* [7] */ Token::symbol_token("k"),
                 /* [8] */ Token::semicolon_token(),
                 /* [9] */ Token::rightbrace_token(),
@@ -2414,28 +2414,28 @@ namespace xo {
                 REQUIRE(prompt_expr);
                 REQUIRE(std::string_view(*prompt_expr->name()) == std::string_view("k"));
 
-                /* the body is a sequence; its single element is the shift */
+                /* the body is a sequence; its single element is the capture */
                 auto body_seq
                     = obj<AExpression,DSequenceExpr>::from(prompt_expr->body());
                 REQUIRE(body_seq);
                 REQUIRE(body_seq->size() == 1);
 
-                auto shift_expr
-                    = obj<AExpression,DShiftExpr>::from((*body_seq.data())[0]);
-                REQUIRE(shift_expr);
-                REQUIRE(std::string_view(*shift_expr->name()) == std::string_view("k"));
+                auto capture_expr
+                    = obj<AExpression,DCaptureExpr>::from((*body_seq.data())[0]);
+                REQUIRE(capture_expr);
+                REQUIRE(std::string_view(*capture_expr->name()) == std::string_view("k"));
             }
 
             log && fixture->log_memory_layout(&log);
         }
 
-        TEST_CASE("SchematikaParser-batch-shift-in-prompt",
-                  "[reader2][SchematikaParser][shift][prompt]")
+        TEST_CASE("SchematikaParser-batch-capture-in-prompt",
+                  "[reader2][SchematikaParser][capture][prompt]")
         {
             const auto & testname = Catch::getResultCapture().getCurrentTestName();
 
             constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
-            test_driver(testname, &test_batch_shift_in_prompt, c_debug_flag_v);
+            test_driver(testname, &test_batch_capture_in_prompt, c_debug_flag_v);
         }
 
     } /*namespace ut*/

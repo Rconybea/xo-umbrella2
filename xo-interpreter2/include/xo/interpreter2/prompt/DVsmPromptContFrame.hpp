@@ -19,7 +19,7 @@ namespace xo::scm {
      *  The continuation k /ends/ at the point where a "full continuation"
      *  would invoke PromptExpr's continuation.
      *
-     *  k begins at the location, within the body of px, of a ShiftExpr that
+     *  k begins at the location, within the body of px, of a CaptureExpr that
      *  uses the name nk.
      **/
     class DVsmPromptContFrame {

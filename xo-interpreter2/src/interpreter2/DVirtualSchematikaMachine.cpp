@@ -22,7 +22,7 @@
 #include <xo/expression2/LambdaExpr.hpp>
 #include <xo/expression2/PromptExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
-#include <xo/expression2/ShiftExpr.hpp>
+#include <xo/expression2/CaptureExpr.hpp>
 #include <xo/numeric/NumericDispatch.hpp>
 #include <xo/procedure2/Primitive_gco_0.hpp>
 #include <xo/procedure2/Primitive_gco_1_gco.hpp>
@@ -173,6 +173,54 @@ namespace xo {
                 }
 
                 return FrameChainCopy{s, p};
+            }
+
+            /** innermost frame on @p prompt_stack named @p name, or null.
+             *
+             *  Names are interned DUniqueStrings, so identity is pointer
+             *  equality -- the prompt frame's name and the capture's both come
+             *  from ParserStateMachine::intern_string, against the one string
+             *  table the machine owns
+             **/
+            DVsmPromptContFrame *
+            find_prompt_frame(DVsmPromptContFrame * prompt_stack,
+                              const DUniqueString * name)
+            {
+                for (DVsmPromptContFrame * p = prompt_stack;
+                     p;
+                     p = p->parent_prompt_stack())
+                {
+                    if (p->prompt_name() == name)
+                        return p;
+                }
+
+                return nullptr;
+            }
+
+            /** number of frames in [@p head, @p stop_at),
+             *  or -1 if the chain from @p head never reaches @p stop_at.
+             *
+             *  The walk, not a stored count, is authoritative: this is what
+             *  establishes the n_frame that copy_frame_chain then checks its
+             *  own walk against
+             **/
+            std::int64_t
+            count_frames_to(obj<AGCObject> head, obj<AGCObject> stop_at)
+            {
+                std::int64_t n = 0;
+
+                for (obj<AGCObject> frame = head;
+                     ;
+                     frame = frame.to_facet<AVsmFrame>().parent())
+                {
+                    if (frame.opaque_data() == stop_at.opaque_data())
+                        return n;
+
+                    if (!frame)
+                        return -1;
+
+                    ++n;
+                }
             }
         }
 
@@ -480,8 +528,8 @@ namespace xo {
             case exprtype::prompt:
                 _do_eval_prompt_op();
                 break;
-            case exprtype::shift:
-                _do_eval_shift_op();
+            case exprtype::capture:
+                _do_eval_capture_op();
                 break;
             case exprtype::sequence:
                 _do_eval_sequence_op();
@@ -775,26 +823,105 @@ namespace xo {
         }
 
         void
-        DVirtualSchematikaMachine::_do_eval_shift_op()
+        DVirtualSchematikaMachine::_do_eval_capture_op()
         {
-            /* the type exists so that the parser and the printers can be built
-             * against it; capture itself does not.  Throwing rather than
-             * asserting keeps this reportable and testable -- see
-             * .xo-backlog/xo-expression2/issues/02 on preferring the throw
+            // control:
+            //   self -> k   (an ordinary return: the capture's VALUE is the
+            //                captured continuation)
+            //
+            // A capture does NOT abandon its context.  Control continues
+            // straight through it, which is precisely why the template is
+            // copied HERE: that ordinary return path runs back through the
+            // original frames and mutates them (RC, 2026-12-23)
+
+            // vsm:
+            //   pc:           eval
+            //   expr:         e = capture{name=n}
+            //   stack:        S = D.F..,  D = promptcont{name=n, ..}
+            //   prompt_stack: PS
+            //   cont:         k
+
+            auto capture_expr = obj<AExpression,DCaptureExpr>::from(expr_);
+
+            assert(capture_expr);
+
+            DVsmPromptContFrame * delimiter
+                = find_prompt_frame(prompt_stack_, capture_expr->name());
+
+            if (!delimiter) {
+                /* a user error, not an interpreter defect: the prompt a capture
+                 * names may be established by a caller, so the parser cannot
+                 * decide this (issues/05)
+                 */
+                const auto name = (capture_expr->name()
+                                   ? std::string_view(*capture_expr->name())
+                                   : std::string_view(""));
+
+                /* mm_, not error_mm_: the error lands in value_, which gc
+                 * traverses, so it must be gc memory.  Same as
+                 * _do_eval_varref_op and _do_ifelse_cont_op.
+                 *
+                 * descr is a named local because make() takes const char * and
+                 * copies it
+                 */
+                const std::string descr = tostr("no enclosing prompt for capture",
+                                                xtag("prompt_name", name));
+
+                this->value_
+                    = VsmResult(DRuntimeError::make(mm_.to_op(),
+                                                    "_do_eval_capture_op",
+                                                    descr.c_str()));
+                this->pc_ = VsmInstr::c_halt;
+                this->cont_ = VsmInstr::c_sentinel;
+                return;
+            }
+
+            /* k cuts AT the delimiter, so the captured span runs from here out
+             * to, but excluding, that frame (../spec.md)
              */
-            auto shift_expr = obj<AExpression,DShiftExpr>::from(expr_);
+            obj<AGCObject> stop_at = obj<AGCObject,DVsmPromptContFrame>(delimiter);
 
-            assert(shift_expr);
+            const std::int64_t n_frame = count_frames_to(stack_, stop_at);
 
-            const auto name = (shift_expr->name()
-                               ? std::string_view(*shift_expr->name())
-                               : std::string_view(""));
+            /* the delimiter is on prompt_stack_, so it is necessarily on the
+             * frame chain too: evaluating a prompt pushes the one frame onto
+             * both, and every frame since is parented on it
+             */
+            assert(n_frame >= 0);
 
-            throw std::runtime_error
-                (tostr("DVirtualSchematikaMachine::_do_eval_shift_op"
-                       ": capture of a delimited continuation is not implemented",
-                       xtag("prompt_name", name),
-                       xtag("see", ".xo-backlog/delimited-continuations/issues/04")));
+            /* the pristine template.  Its outermost frame takes a null parent,
+             * which is what terminates the walk in _do_call_delim_cont_op --
+             * that one re-parents the copy onto a freshly pushed delimiter
+             */
+            auto templ = copy_frame_chain(mm_.to_op(),
+                                          stack_,
+                                          stop_at,
+                                          obj<AGCObject>() /*new_parent*/,
+                                          nullptr /*new_parent_prompt_stack*/,
+                                          static_cast<std::uint32_t>(n_frame));
+
+            /* resume where the capture RETURNS -- the registers an ordinary leaf
+             * evaluation leaves behind (cf _do_eval_constant_op).  So invoking
+             * k with v resumes as though `capture n` had yielded v
+             */
+            auto k = DDelimitedContinuation::make(mm_.to_op(),
+                                                  capture_expr->name(),
+                                                  templ.head_,
+                                                  templ.prompt_stack_,
+                                                  this->cont_ /*resume_pc*/,
+                                                  VsmInstr::c_sentinel /*resume_cont*/,
+                                                  static_cast<std::uint32_t>(n_frame));
+
+            this->value_ = VsmResult(obj<AGCObject,DDelimitedContinuation>(k));
+            this->pc_ = this->cont_;
+            this->cont_ = VsmInstr::c_sentinel;
+
+            // vsm:
+            //   pc:           k
+            //   value:        the continuation
+            //   stack:        S   (unchanged: a capture abandons nothing)
+            //   prompt_stack: PS  (unchanged)
+            //   cont:         sentinel
         }
 
         void
@@ -945,12 +1072,23 @@ namespace xo {
             assert(k);
             assert(args_ && (args_->size() == 1));
 
-            // re-instate the delimiter, so that a normal return from the resumed
-            // segment lands in /this/ caller's continuation.  That is what makes
-            // k behave as
-            //   \v. prompt n { E[v] }
-            // rather than as a continuation that never comes back
-            auto delimiter
+            // An EXIT frame, so that a normal return from the resumed segment
+            // lands in /this/ caller's continuation.  Required, not optional:
+            // every frame saves the cont_ in force when it was pushed, so the
+            // outermost captured frame carries c_prompt_cont (the prompt set
+            // that before evaluating its body) and therefore leaves via
+            // _do_prompt_cont_op, which narrows stack_ to a prompt frame.
+            //
+            // It is deliberately NOT installed on prompt_stack_ below.  k is the
+            // continuation of the prompt BODY, not of the prompt itself: the
+            // resumed segment composes onto the invoker's continuation, and a
+            // `capture n` inside it resolves against the INVOKER's prompts, not
+            // against a prompt this invocation conjured up.  Re-installing here
+            // would make k shift-flavoured; leaving it off keeps k composable,
+            // which is the more primitive of the two -- `prompt n { k v }`
+            // recovers the shift flavour, while nothing recovers composability
+            // from a baked-in re-install (RC, 2026-12-25)
+            auto exit_frame
                 = DVsmPromptContFrame::make(mm_.to_op(),
                                             k->prompt_name(),
                                             this->stack_,
@@ -962,8 +1100,8 @@ namespace xo {
             auto copy = copy_frame_chain(mm_.to_op(),
                                          k->template_stack(),
                                          obj<AGCObject>() /*stop_at*/,
-                                         delimiter /*new_parent*/,
-                                         delimiter.data() /*new_parent_prompt_stack*/,
+                                         exit_frame /*new_parent*/,
+                                         this->prompt_stack_ /*new_parent_prompt_stack*/,
                                          k->n_frame());
 
             this->value_ = VsmResult(args_->at(0));
@@ -975,9 +1113,10 @@ namespace xo {
             // vsm:
             //   pc:           resume_pc(k)
             //   value:        v
-            //   stack:        S.d.T',  d = promptcont{S, PS, kc, n},
+            //   stack:        S.x.T',  x = exit frame{S, PS, kc, n},
             //                          T' = copy of T
-            //   prompt_stack: innermost prompt frame in T', else d
+            //   prompt_stack: innermost prompt frame in T', else PS unchanged
+            //                 -- x is NOT on it
             //   cont:         resume_cont(k)
         }
 

@@ -1,40 +1,40 @@
-/** @file IExpression_DShiftExpr.cpp
+/** @file IExpression_DCaptureExpr.cpp
  *
  *  Generated automagically from ingredients:
  *  1. code generator:
  *       [xo-facet/codegen/genfacet]
  *     arguments:
- *       --input [idl/IExpression_DShiftExpr.json5]
+ *       --input [idl/IExpression_DCaptureExpr.json5]
  *  2. jinja2 template for abstract facet .hpp file:
  *       [iface_facet_any.hpp.j2]
  *  3. idl for facet methods
- *       [idl/IExpression_DShiftExpr.json5]
+ *       [idl/IExpression_DCaptureExpr.json5]
 **/
 
-#include "shift/IExpression_DShiftExpr.hpp"
+#include "capture/IExpression_DCaptureExpr.hpp"
 
 namespace xo {
     namespace scm {
         auto
-        IExpression_DShiftExpr::extype(const DShiftExpr & self) noexcept -> exprtype
+        IExpression_DCaptureExpr::extype(const DCaptureExpr & self) noexcept -> exprtype
         {
             return self.extype();
         }
 
         auto
-        IExpression_DShiftExpr::typeref(const DShiftExpr & self) noexcept -> TypeRef
+        IExpression_DCaptureExpr::typeref(const DCaptureExpr & self) noexcept -> TypeRef
         {
             return self.typeref();
         }
 
         auto
-        IExpression_DShiftExpr::valuetype(const DShiftExpr & self) noexcept -> TypeDescr
+        IExpression_DCaptureExpr::valuetype(const DCaptureExpr & self) noexcept -> TypeDescr
         {
             return self.valuetype();
         }
 
         auto
-        IExpression_DShiftExpr::assign_valuetype(DShiftExpr & self, TypeDescr td) noexcept -> void
+        IExpression_DCaptureExpr::assign_valuetype(DCaptureExpr & self, TypeDescr td) noexcept -> void
         {
             self.assign_valuetype(td);
         }
@@ -42,4 +42,4 @@ namespace xo {
     } /*namespace scm*/
 } /*namespace xo*/
 
-/* end IExpression_DShiftExpr.cpp */
+/* end IExpression_DCaptureExpr.cpp */
