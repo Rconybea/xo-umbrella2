@@ -1146,10 +1146,21 @@ namespace xo {
             auto seq_expr = obj<AExpression,DSequenceExpr>::from(expr_);
 
             if (seq_expr->size() == 0) {
-                /* empty sequence expression does not produce a value */
-
-                this->value_ = VsmResult(obj<AGCObject>());
+                /* an empty sequence -- `{ }` -- evaluates to nil.
+                 *
+                 * This branch used to install an EMPTY VsmResult, on the
+                 * grounds that an empty sequence produces no value.  It was
+                 * unreachable until .xo-backlog/xo-reader2/issues/04 made
+                 * `{ }` parse, and it aborts as soon as it is reached:
+                 * read_eval_print asserts evalresult.is_value().
+                 *
+                 * nil rather than no-value, because "every expression has a
+                 * value" is the cheaper invariant -- the alternative makes
+                 * absence viral through every consumer of a VsmResult
+                 */
+                this->value_ = VsmResult(DList::nil());
                 this->pc_ = this->cont_;
+                this->cont_ = VsmInstr::c_sentinel;
                 return;
             }
 

@@ -235,6 +235,21 @@ namespace xo {
 
                 this->seq_expr_->push_back(p_psm->expr_alloc(),
                                            expr);
+
+                /* ... and open a slot for the NEXT element.  Without this the
+                 * following token arrived here, where literals sit in the
+                 * not-yet-handled group, so a block of more than one
+                 * statement did not parse at all
+                 * (.xo-backlog/xo-reader2/issues/04).
+                 *
+                 * Same flags as DSequenceSsm::start uses: cxl_on_rightbrace
+                 * is what lets the closing `}` cancel this slot rather than
+                 * be read as the start of an element
+                 */
+                DExpectExprSsm::start(true /*allow_defs*/,
+                                      true /*cxl_on_rightbrace*/,
+                                      false /*!cxl_on_rightparen*/,
+                                      p_psm);
                 return;
             } else if (tk.tk_type() == tokentype::tk_rightbrace) {
                 // rightbrace ends sequence

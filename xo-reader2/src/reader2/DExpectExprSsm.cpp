@@ -137,6 +137,10 @@ namespace xo {
                 this->on_leftbrace_token(tk, p_psm);
                 return;
 
+            case tokentype::tk_rightbrace:
+                this->on_rightbrace_token(tk, p_psm);
+                return;
+
             case tokentype::tk_symbol:
                 this->on_symbol_token(tk, p_psm);
                 return;
@@ -197,7 +201,6 @@ namespace xo {
             case tokentype::tk_semicolon:
             case tokentype::tk_leftbracket:
             case tokentype::tk_rightbracket:
-            case tokentype::tk_rightbrace:
             case tokentype::tk_leftangle:
             case tokentype::tk_rightangle:
             case tokentype::tk_cmple:
@@ -559,6 +562,32 @@ namespace xo {
             (void)tk;
 
             DPerformSsm::start(p_psm);
+        }
+
+        void
+        DExpectExprSsm::on_rightbrace_token(const Token & tk,
+                                            ParserStateMachine * p_psm)
+        {
+            if (cxl_on_rightbrace_) {
+                /* `}` CANCELS this expression slot -- the enclosing sequence
+                 * has no more elements.  Pop WITHOUT delivering an
+                 * expression, and re-feed the token so the sequence ends
+                 * itself.
+                 *
+                 * DSequenceSsm::start already asks for this; the flag was
+                 * carried and rendered but never acted on, because
+                 * tk_rightbrace sat in this switch's not-yet-handled group.
+                 * The behaviour is ported from legacy
+                 * expect_expr_xs::on_rightbrace_token.
+                 * See .xo-backlog/xo-reader2/issues/04
+                 */
+                p_psm->pop_ssm();
+                p_psm->on_token(tk);
+
+                return;
+            }
+
+            Super::on_token(tk, p_psm);
         }
 
         void

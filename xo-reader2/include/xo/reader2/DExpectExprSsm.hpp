@@ -153,6 +153,16 @@ namespace xo {
             void on_perform_token(const Token & tk,
                                   ParserStateMachine * p_psm);
 
+            /** update state on incoming rightbrace token @p tk.
+             *
+             *  When @ref cxl_on_rightbrace is set, a `}` CANCELS this
+             *  expression slot: the enclosing sequence has run out of
+             *  elements.  Pop without delivering an expression and re-feed
+             *  the token, so the sequence sees it
+             **/
+            void on_rightbrace_token(const Token & tk,
+                                     ParserStateMachine * p_psm);
+
             ///@}
             /** @defgroup scm-expectexpr-ssm-facet syntaxstatemachine facet methods **/
             ///@{

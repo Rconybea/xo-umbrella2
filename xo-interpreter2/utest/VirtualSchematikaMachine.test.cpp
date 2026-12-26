@@ -1186,6 +1186,100 @@ namespace xo {
             REQUIRE(perform_is_error(testname, "prompt h in { perform h 1; }"));
         }
 
+        /* .xo-backlog/xo-reader2/issues/04 -- a brace block with more than one
+         * statement.  Every body in the tree was single-statement before this,
+         * so DSequenceSsm had only ever been asked for sequences of length
+         * one, and two separate gaps were masking each other
+         */
+        TEST_CASE("VsmBlock-two-statements", "[interpreter2][VSM][block]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname, "prompt a in { 1; 2; }") == 2);
+        }
+
+        /* three, not just two: a loop that stops one element early still
+         * passes the two-element case
+         */
+        TEST_CASE("VsmBlock-three-statements", "[interpreter2][VSM][block]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname, "prompt a in { 1; 2; 3; }") == 3);
+        }
+
+        /* a lambda body reaches the same sequence machinery through a
+         * different parent ssm
+         */
+        TEST_CASE("VsmBlock-in-lambda-body", "[interpreter2][VSM][block]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            vsm_multi_utest_pattern(c_debug_flag,
+                                    ArenaNameStr::from_cstr(testname.c_str()),
+                                    "def f = lambda (n) { 1; n; }; f(5);",
+                {
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DUniqueString>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(strcmp(x->chars(), "f") == 0);
+                        return true;
+                    },
+                    [](const VsmResultExt & res) {
+                        auto x = obj<AGCObject,DInteger>::from(*res.value());
+                        REQUIRE(x);
+                        REQUIRE(x->value() == 5);
+                        return true;
+                    }
+                });
+        }
+
+        /* an EMPTY block is nil.
+         *
+         * `{ }` could not parse before issues/04, which is why
+         * _do_eval_sequence_op's zero-length branch had never run -- and it
+         * installed an empty VsmResult, which aborts read_eval_print's
+         * assert(evalresult.is_value()).  nil keeps "every expression has a
+         * value", rather than making absence viral through every consumer
+         */
+        TEST_CASE("VsmBlock-empty-is-nil", "[interpreter2][VSM][block]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+            constexpr bool c_debug_flag = false;
+
+            auto verify_fn = [](const VsmResultExt & res) {
+                REQUIRE(obj<AGCObject,DList>::from(*res.value()));
+                return true;
+            };
+
+            vsm_std_utest_pattern(c_debug_flag,
+                                  ArenaNameStr::from_cstr(testname.c_str()),
+                                  "prompt a in { }",
+                                  verify_fn);
+        }
+
+        /* a doubled semicolon stays an ERROR: an empty statement is not an
+         * expression, and `{ }` being legal does not make `{ 1; ; }` legal.
+         * Pinned because the cancel path could plausibly have swallowed it
+         */
+        TEST_CASE("VsmBlock-doubled-semicolon-rejected", "[interpreter2][VSM][block]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_is_error(testname, "prompt a in { 1; ; }"));
+        }
+
+        /* a multi-statement body containing a perform: the two fixes compose */
+        TEST_CASE("VsmBlock-with-perform", "[interpreter2][VSM][block][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { v; } in { 1; perform h 0; }")
+                    == 0);
+        }
+
     } /*namespace ut*/
 } /*namespace xo*/
 
