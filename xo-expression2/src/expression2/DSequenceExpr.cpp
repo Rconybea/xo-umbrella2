@@ -13,6 +13,7 @@
 #include <xo/facet/obj.hpp>
 #include <xo/ppsink/pretty_struct.hpp>   /* sink.pretty_struct(..), field(..) */
 #include <xo/reflectutil/typeseq.hpp>
+#include <cassert>
 
 namespace xo {
     using xo::mm::AGCObject;
@@ -76,11 +77,16 @@ namespace xo {
             if (expr_v_->size() == expr_v_->capacity()) {
                 /* reallocate+expand */
 
-                DArray * expr_2x_v
-                    = DArray::_empty(mm, 2 * expr_v_->capacity());
+                assert(expr_v_->capacity() > 0);
 
-                for (size_type i = 0, z = expr_v_->size(); i < z; ++i) {
-                    expr_2x_v->push_back(mm, (*expr_2x_v)[i]);
+                DArray * expr_2x_v
+                    = DArray::copy(mm, expr_v_, 2 * expr_v_->capacity());
+
+                if (!expr_2x_v) {
+                    assert(false);
+
+                    // in any case, we can't make progress
+                    return;
                 }
 
                 this->expr_v_ = expr_2x_v;
