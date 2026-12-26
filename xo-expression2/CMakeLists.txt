@@ -335,6 +335,27 @@ xo_add_genfacetimpl(
     INPUT idl/IPrintable_DCaptureExpr.json5
 )
 
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-expression2-facetimpl-expression-performexpr
+    FACET_PKG xo_expression2
+    INPUT idl/IExpression_DPerformExpr.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-expression2-facetimpl-gcobject-performexpr
+    FACET_PKG xo_alloc2
+    INPUT idl/IGCObject_DPerformExpr.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-expression2-facetimpl-printable-performexpr
+    FACET_PKG xo_printable2
+    INPUT idl/IPrintable_DPerformExpr.json5
+)
+
 # ----------------------------------------------------------------
 
 # note: manual target; generated code committed to git

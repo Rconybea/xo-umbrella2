@@ -1070,6 +1070,122 @@ namespace xo {
                 });
         }
 
+        /* .xo-backlog/delimited-continuations/issues/09 -- an effect
+         * operation, HANDLED.
+         *
+         * `perform h v` evaluates v, abandons the delimited context out to
+         * prompt h, and applies h's `on (v, k)` clause to the value and the
+         * abandoned segment.  The handler's result becomes the value of the
+         * whole prompt expression.
+         *
+         * Each case below isolates one property, because `perform` is the
+         * first construct where several could fail together and look alike
+         */
+        namespace {
+            /** evaluate @p input, requiring a result (not an error) **/
+            long perform_result(std::string_view testname, const char * input) {
+                VsmFixture fixture(ArenaNameStr::concat(testname), false);
+                fixture.vsm_->begin_interactive_session();
+
+                auto res = fixture.vsm_->read_eval_print(span_type::from_cstr(input),
+                                                         false /*eof*/);
+                INFO(input);
+                REQUIRE(res.is_value());
+                REQUIRE(res.value());
+
+                auto n = obj<AGCObject,DInteger>::from(*res.value());
+
+                REQUIRE(n);
+
+                return n->value();
+            }
+
+            /** true iff evaluating @p input yields a runtime error **/
+            bool perform_is_error(std::string_view testname, const char * input) {
+                VsmFixture fixture(ArenaNameStr::concat(testname), false);
+                fixture.vsm_->begin_interactive_session();
+
+                auto res = fixture.vsm_->read_eval_print(span_type::from_cstr(input),
+                                                         false /*eof*/);
+                INFO(input);
+
+                return res.is_error();
+            }
+        } /*namespace*/
+
+        /* the handler resumes once, which is the reader/state shape */
+        TEST_CASE("VsmPerform-resume-once", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { k(41); } in { 1 + perform h 0; }")
+                    == 42);
+        }
+
+        /* the handler DROPS k, so the `1 +` context is discarded.  This is the
+         * property that distinguishes perform from capture, and the reason an
+         * effect can be handled at all: without the abort the performer would
+         * carry on and no handler could take over
+         */
+        TEST_CASE("VsmPerform-abandons-context", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { 5; } in { 1 + perform h 0; }")
+                    == 5);
+        }
+
+        /* the performed value reaches the handler as v */
+        TEST_CASE("VsmPerform-passes-value", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { v; } in { perform h 99; }")
+                    == 99);
+        }
+
+        /* the handler resumes TWICE: (1+1) + (1+2).  This is nondeterminism's
+         * shape, and the first thing from source to use the multi-shot
+         * machinery issues/03 built.
+         *
+         * It also caught a real defect: DVsmApplyFrame::shallow_copy_with_parent
+         * shared its args DArray with the original, so the second resumption
+         * pushed into an array already at capacity, push_back failed silently,
+         * and this gave 4.  The accumulator is now copied per frame copy
+         */
+        TEST_CASE("VsmPerform-resume-twice", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_result(testname,
+                                   "prompt h on (v, k) { k(1) + k(2); } in { 1 + perform h 0; }")
+                    == 5);
+        }
+
+        /* no prompt of that name anywhere: a runtime error, since a caller
+         * could have established one and the parser cannot know (issues/05)
+         */
+        TEST_CASE("VsmPerform-no-enclosing-prompt", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_is_error(testname, "perform nosuch 1;"));
+        }
+
+        /* the prompt exists but carries no `on` clause.  RC's call
+         * (2026-12-25): a runtime error, rather than skipping such prompts
+         * during the name search so an outer handler catches the operation
+         */
+        TEST_CASE("VsmPerform-prompt-without-on-clause", "[interpreter2][VSM][effect]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            REQUIRE(perform_is_error(testname, "prompt h in { perform h 1; }"));
+        }
+
     } /*namespace ut*/
 } /*namespace xo*/
 

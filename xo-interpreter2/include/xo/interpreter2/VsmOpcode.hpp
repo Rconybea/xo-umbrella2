@@ -48,6 +48,11 @@ namespace xo {
              **/
             prompt_cont,
 
+            /** continuation to perform an effect, once its value expression
+             *  has been evaluated
+             **/
+            perform_cont,
+
             /** Loop over elements of a SequenceExpr **/
             seq_cont,
 

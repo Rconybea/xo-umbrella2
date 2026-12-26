@@ -50,6 +50,10 @@ set(SELF_SRCS
     DCaptureSsm.cpp
     facet/ISyntaxStateMachine_DCaptureSsm.cpp
     facet/IPrintable_DCaptureSsm.cpp
+
+    DPerformSsm.cpp
+    facet/ISyntaxStateMachine_DPerformSsm.cpp
+    facet/IPrintable_DPerformSsm.cpp
     facet/ISyntaxStateMachine_DLambdaSsm.cpp
     facet/IPrintable_DLambdaSsm.cpp
 

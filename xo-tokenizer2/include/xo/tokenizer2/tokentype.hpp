@@ -173,6 +173,9 @@ namespace xo {
             /** keyword @c 'on': introduces a prompt handler clause **/
             tk_on,
 
+            /** keyword @c 'perform': send a value to a named prompt's handler **/
+            tk_perform,
+
             /** keyword @c 'if' **/
             tk_if,
 

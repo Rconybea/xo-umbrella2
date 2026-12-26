@@ -609,6 +609,8 @@ namespace xo {
                     tk_type = tokentype::tk_capture;
                 } else if (tk_text == "on") {
                     tk_type = tokentype::tk_on;
+                } else if (tk_text == "perform") {
+                    tk_type = tokentype::tk_perform;
                 } else if (tk_text == "if") {
                     tk_type = tokentype::tk_if;
                 } else if (tk_text == "then") {

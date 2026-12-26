@@ -163,6 +163,25 @@ xo_add_genfacetimpl(
 
 # note: manual target; generated code committed to git
 xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-gcobject-vsmperformcontframe
+    FACET_PKG xo_alloc2
+    INPUT idl/IGCObject_DVsmPerformContFrame.json5
+)
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-printable-vsmperformcontframe
+    FACET_PKG xo_printable2
+    INPUT idl/IPrintable_DVsmPerformContFrame.json5
+)
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-interpreter2-facetimpl-vsmframe-vsmperformcontframe
+    FACET_PKG xo_interpreter2
+    INPUT idl/IVsmFrame_DVsmPerformContFrame.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
     TARGET xo-interpreter2-facetimpl-vsmframe-vsmapplyframe
     FACET_PKG xo_interpreter2
     INPUT idl/IVsmFrame_DVsmApplyFrame.json5

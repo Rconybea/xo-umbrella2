@@ -150,6 +150,8 @@ namespace xo {
             static Token capture_token() { return Token(tokentype::tk_capture); }
             /** token representing keyword @c on **/
             static Token on_token() { return Token(tokentype::tk_on); }
+            /** token representing keyword @c perform **/
+            static Token perform_token() { return Token(tokentype::tk_perform); }
             /** token representing keyword @c if **/
             static Token if_token() { return Token(tokentype::tk_if); }
             /** token representing keyword @c then **/

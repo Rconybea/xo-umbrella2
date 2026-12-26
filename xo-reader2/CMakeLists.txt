@@ -136,6 +136,20 @@ xo_add_genfacetimpl(
     INPUT idl/IPrintable_DCaptureSsm.json5
 )
 
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-reader2-facetimpl-syntaxstatemachine-performssm
+    FACET_PKG xo_reader2
+    INPUT idl/ISyntaxStateMachine_DPerformSsm.json5
+)
+
+# note: manual target; generated code committed to git
+xo_add_genfacetimpl(
+    TARGET xo-reader2-facetimpl-printable-performssm
+    FACET_PKG xo_printable2
+    INPUT idl/IPrintable_DPerformSsm.json5
+)
+
 # ----------------------------------------------------------------
 
 # note: manual target; generated code committed to git

@@ -12,6 +12,7 @@
 #include "ProgressSsm.hpp"
 #include "PromptSsm.hpp"
 #include "CaptureSsm.hpp"
+#include "PerformSsm.hpp"
 #include "QuoteSsm.hpp"
 #include "SyntaxStateMachine.hpp"
 #include "syntaxstatetype.hpp"
@@ -111,9 +112,9 @@ namespace xo {
         DExpectExprSsm::get_expect_str() const noexcept
         {
             if (allow_defs_) {
-                return "def|if|lambda|prompt|capture|lparen|lbrace|literal|var";
+                return "def|if|lambda|prompt|capture|perform|lparen|lbrace|literal|var";
             } else {
-                return "if|lambda|prompt|capture|lparen|lbrace|literal|var";
+                return "if|lambda|prompt|capture|perform|lparen|lbrace|literal|var";
             }
         }
 
@@ -182,6 +183,10 @@ namespace xo {
 
             case tokentype::tk_capture:
                 this->on_capture_token(tk, p_psm);
+                return;
+
+            case tokentype::tk_perform:
+                this->on_perform_token(tk, p_psm);
                 return;
 
             // all the not-yet handled cases
@@ -545,6 +550,15 @@ namespace xo {
             (void)tk;
 
             DCaptureSsm::start(p_psm);
+        }
+
+        void
+        DExpectExprSsm::on_perform_token(const Token & tk,
+                                         ParserStateMachine * p_psm)
+        {
+            (void)tk;
+
+            DPerformSsm::start(p_psm);
         }
 
         void

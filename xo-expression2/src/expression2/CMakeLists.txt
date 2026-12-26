@@ -57,6 +57,11 @@ set(SELF_SRCS
     IGCObject_DCaptureExpr.cpp
     IPrintable_DCaptureExpr.cpp
 
+    DPerformExpr.cpp
+    IExpression_DPerformExpr.cpp
+    IGCObject_DPerformExpr.cpp
+    IPrintable_DPerformExpr.cpp
+
     DSequenceExpr.cpp
     IExpression_DSequenceExpr.cpp
     IGCObject_DSequenceExpr.cpp

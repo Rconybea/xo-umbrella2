@@ -315,6 +315,7 @@ namespace xo {
             case tokentype::tk_lambda:
             case tokentype::tk_prompt:
             case tokentype::tk_capture:
+            case tokentype::tk_perform:
             case tokentype::tk_on:
                 break;
             case tokentype::tk_let:

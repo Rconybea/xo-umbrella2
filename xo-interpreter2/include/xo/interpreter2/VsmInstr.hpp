@@ -41,6 +41,11 @@ namespace xo {
             /** restore VSM state for continuation of a prompt expression **/
             static VsmInstr c_prompt_cont;
 
+            /** perform an effect, once its value expression has been
+             *  evaluated.  See _do_perform_cont_op
+             **/
+            static VsmInstr c_perform_cont;
+
             /** loop to evaluate members of a SequenceExpr **/
             static VsmInstr c_seq_cont;
 

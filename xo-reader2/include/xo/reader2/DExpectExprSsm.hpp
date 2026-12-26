@@ -145,6 +145,14 @@ namespace xo {
             void on_capture_token(const Token & tk,
                                 ParserStateMachine * p_psm);
 
+            /** update state for this syntax on incoming perform token @p tk,
+             *  overall parser state in @p p_psm
+             *
+             *  action: start nested perform ssm
+             **/
+            void on_perform_token(const Token & tk,
+                                  ParserStateMachine * p_psm);
+
             ///@}
             /** @defgroup scm-expectexpr-ssm-facet syntaxstatemachine facet methods **/
             ///@{

@@ -18,6 +18,7 @@
 #include "VsmPrimitives.hpp"
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
+#include "VsmPerformContFrame.hpp"
 #include "VsmPromptContFrame.hpp"
 #include "DelimitedContinuation.hpp"
 #include <xo/printable2/detail/APrintable.hpp>
@@ -68,6 +69,10 @@ namespace xo {
             FacetRegistry::register_impl<APrintable, DVsmDefContFrame>();
             FacetRegistry::register_impl<AVsmFrame, DVsmDefContFrame>();
 
+            FacetRegistry::register_impl<AGCObject, DVsmPerformContFrame>();
+            FacetRegistry::register_impl<APrintable, DVsmPerformContFrame>();
+            FacetRegistry::register_impl<AVsmFrame, DVsmPerformContFrame>();
+
             FacetRegistry::register_impl<AGCObject, DVsmIfElseContFrame>();
             FacetRegistry::register_impl<APrintable, DVsmIfElseContFrame>();
             FacetRegistry::register_impl<AVsmFrame, DVsmIfElseContFrame>();
@@ -111,6 +116,7 @@ namespace xo {
             log && log(xtag("DVsmEvalArgsFrame.tseq", typeseq::id<DVsmEvalArgsFrame>()));
             log && log(xtag("DVsmApplyClosureFrame.tseq", typeseq::id<DVsmApplyClosureFrame>()));
             log && log(xtag("DVsmDefContFrame.tseq", typeseq::id<DVsmDefContFrame>()));
+            log && log(xtag("DVsmPerformContFrame.tseq", typeseq::id<DVsmPerformContFrame>()));
             //log && log(xtag("DVsmDefContFrame.tseq", typeseq::id<DVsmDefContFrame>()));
             log && log(xtag("DVsmIfElseContFrame.tseq", typeseq::id<DVsmIfElseContFrame>()));
             log && log(xtag("DVsmSeqContFrame.tseq", typeseq::id<DVsmSeqContFrame>()));
@@ -151,6 +157,7 @@ namespace xo {
             ok &= gc.install_type(impl_for<AGCObject, DVsmApplyFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmEvalArgsFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmDefContFrame>());
+            ok &= gc.install_type(impl_for<AGCObject, DVsmPerformContFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmApplyClosureFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmIfElseContFrame>());
             ok &= gc.install_type(impl_for<AGCObject, DVsmSeqContFrame>());

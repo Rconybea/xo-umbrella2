@@ -46,10 +46,28 @@ namespace xo {
         DVsmApplyFrame::shallow_copy_with_parent(obj<AAllocator> mm,
                                                  obj<AGCObject> new_parent) const
         {
+            /* args_ is this frame's own ACCUMULATOR, not a shared referent:
+             * _do_evalargs_op push_back()s each evaluated argument into it.
+             * So the copy needs its own, or two resumptions of one captured
+             * continuation write into the same array -- MEASURED: with the
+             * array shared, `on (v, k) { k(1) + k(2); }` over
+             * `1 + perform h 0` gives 4 rather than 5, because by the second
+             * resumption the array is already at capacity and push_back fails
+             * silently, re-applying the first resumption's arguments
+             */
+            DArray * args_copy = DArray::copy(mm, args_, args_->capacity());
+
+            if (!args_copy) {
+                assert(false);
+
+                /* in any case, we can't make progress */
+                return obj<AGCObject>();
+            }
+
             /* fn_ is not a ctor argument -- it is assigned once the callee is
              * known, so the copy has to carry it separately
              */
-            auto copy = DVsmApplyFrame::make(mm, new_parent, cont_, args_);
+            auto copy = DVsmApplyFrame::make(mm, new_parent, cont_, args_copy);
 
             copy->assign_fn(fn_);
 

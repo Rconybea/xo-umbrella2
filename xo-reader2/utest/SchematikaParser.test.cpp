@@ -13,6 +13,7 @@
 #include <xo/expression2/DefineExpr.hpp>
 #include <xo/expression2/IfElseExpr.hpp>
 #include <xo/expression2/PromptExpr.hpp>
+#include <xo/expression2/PerformExpr.hpp>
 #include <xo/expression2/LambdaExpr.hpp>
 #include <xo/expression2/CaptureExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
@@ -43,6 +44,7 @@ namespace xo {
     using xo::scm::DDefineExpr;
     using xo::scm::DIfElseExpr;
     using xo::scm::DPromptExpr;
+    using xo::scm::DPerformExpr;
     using xo::scm::DLambdaExpr;
     using xo::scm::DCaptureExpr;
     using xo::scm::DSequenceExpr;
@@ -2579,6 +2581,61 @@ namespace xo {
 
             constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
             test_driver(testname, &test_batch_prompt_no_clauses, c_debug_flag_v);
+        }
+
+        /** `def foo = perform k 1;`
+         *
+         *  A perform has an OPERAND, so unlike a capture it is not an atom and
+         *  does not route through DProgressSsm itself -- the value expression
+         *  does that, and hands back the token that ended it.  DPerformSsm
+         *  forwards that token, which is what lets the enclosing define see
+         *  its own `;`.  That forwarding is what this test pins
+         **/
+        void
+        test_batch_perform_rhs(ParserFixture * fixture)
+        {
+            scope log(XO_DEBUG_(fixture->debug_flag_));
+
+            auto parser = fixture->parser_;
+
+            parser->begin_interactive_session();
+
+            std::vector<Token> tk_v{
+                /* [0] */ Token::def_token(),
+                /* [1] */ Token::symbol_token("foo"),
+                /* [2] */ Token::singleassign_token(),
+                /* [3] */ Token::perform_token(),
+                /* [4] */ Token::symbol_token("k"),
+                /* [5] */ Token::i64_token("1"),
+                /* [6] */ Token::semicolon_token(),
+            };
+
+            utest_tokenizer_loop(fixture, tk_v, fixture->debug_flag_);
+
+            const auto & result = parser->result();
+            {
+                auto def_expr = obj<AExpression,DDefineExpr>::from(result.result_expr());
+                REQUIRE(def_expr);
+
+                auto perform_expr
+                    = obj<AExpression,DPerformExpr>::from(def_expr->rhs());
+                REQUIRE(perform_expr);
+
+                REQUIRE(perform_expr->name());
+                REQUIRE(std::string_view(*perform_expr->name()) == std::string_view("k"));
+                REQUIRE(perform_expr->value_expr());
+            }
+
+            log && fixture->log_memory_layout(&log);
+        }
+
+        TEST_CASE("SchematikaParser-batch-perform-rhs",
+                  "[reader2][SchematikaParser][perform]")
+        {
+            const auto & testname = Catch::getResultCapture().getCurrentTestName();
+
+            constexpr std::array<bool, 2> c_debug_flag_v = {{false, false}};
+            test_driver(testname, &test_batch_perform_rhs, c_debug_flag_v);
         }
 
     } /*namespace ut*/

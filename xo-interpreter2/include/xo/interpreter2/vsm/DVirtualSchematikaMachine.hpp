@@ -216,6 +216,16 @@ namespace xo {
              **/
             void _do_eval_prompt_op();
 
+            /** evaluate a perform expression: evaluate its value expression
+             *  under a DVsmPerformContFrame, then @ref _do_perform_cont_op
+             **/
+            void _do_eval_perform_op();
+
+            /** abandon the delimited context and hand (value, resumption) to
+             *  the prompt's `on` clause
+             **/
+            void _do_perform_cont_op();
+
             /** evaluate a capture expression.
              *  THROWS: capture is not implemented --
              *  .xo-backlog/delimited-continuations/issues/04

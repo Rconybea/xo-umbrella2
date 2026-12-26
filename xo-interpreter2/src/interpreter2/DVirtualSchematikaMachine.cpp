@@ -13,6 +13,7 @@
 #include "VsmDefContFrame.hpp"
 #include "VsmEvalArgsFrame.hpp"
 #include "VsmIfElseContFrame.hpp"
+#include "VsmPerformContFrame.hpp"
 #include "VsmPromptContFrame.hpp"
 #include "VsmRcx.hpp"
 #include "VsmSeqContFrame.hpp"
@@ -23,6 +24,7 @@
 #include <xo/expression2/PromptExpr.hpp>
 #include <xo/expression2/SequenceExpr.hpp>
 #include <xo/expression2/CaptureExpr.hpp>
+#include <xo/expression2/PerformExpr.hpp>
 #include <xo/numeric/NumericDispatch.hpp>
 #include <xo/procedure2/Primitive_gco_0.hpp>
 #include <xo/procedure2/Primitive_gco_1_gco.hpp>
@@ -486,6 +488,9 @@ namespace xo {
             case vsm_opcode::ifelse_cont:
                 _do_ifelse_cont_op();
                 break;
+            case vsm_opcode::perform_cont:
+                _do_perform_cont_op();
+                break;
             case vsm_opcode::prompt_cont:
                 _do_prompt_cont_op();
                 break;
@@ -530,6 +535,9 @@ namespace xo {
                 break;
             case exprtype::capture:
                 _do_eval_capture_op();
+                break;
+            case exprtype::perform:
+                _do_eval_perform_op();
                 break;
             case exprtype::sequence:
                 _do_eval_sequence_op();
@@ -852,6 +860,171 @@ namespace xo {
             //   stack:        S.f,  f = promptcont{S, PS, k, e}
             //   prompt_stack: PS.f
             //   cont:         kprompt
+        }
+
+        void
+        DVirtualSchematikaMachine::_do_eval_perform_op()
+        {
+            // control:
+            //   self -> eval(value) -> _do_perform_cont_op
+            //
+            // The value is evaluated FIRST, and in the performer's own
+            // context: it is the performer's data, not the handler's
+
+            // vsm:
+            //   pc:    eval
+            //   expr:  e = perform{name=n, value=ve}
+            //   stack: S
+            //   cont:  k
+
+            auto perform_expr = obj<AExpression,DPerformExpr>::from(expr_);
+
+            assert(perform_expr);
+
+            auto frame
+                = DVsmPerformContFrame::make(mm_.to_op(),
+                                             this->stack_,
+                                             this->cont_,
+                                             perform_expr.data());
+
+            this->stack_ = frame;
+            this->expr_ = perform_expr->value_expr();
+            this->pc_ = VsmInstr::c_eval;
+            this->cont_ = VsmInstr::c_perform_cont;
+
+            // vsm:
+            //   pc:    eval
+            //   expr:  ve
+            //   stack: S.f,  f = performcont{S, k, e}
+            //   cont:  kperform
+        }
+
+        void
+        DVirtualSchematikaMachine::_do_perform_cont_op()
+        {
+            // vsm:
+            //   pc:           perform_cont
+            //   value:        v, the evaluated operand
+            //   stack:        S.f,  f = performcont{S, k, e}
+            //   prompt_stack: PS
+
+            auto frame = obj<AGCObject,DVsmPerformContFrame>::from(stack_);
+
+            assert(frame);
+            assert(value_.is_value());
+
+            const DPerformExpr * perform_expr = frame->perform_expr();
+
+            assert(perform_expr);
+
+            const auto name = (perform_expr->name()
+                               ? std::string_view(*perform_expr->name())
+                               : std::string_view(""));
+
+            /* POP THIS FRAME FIRST.  The resumption is the continuation of the
+             * perform EXPRESSION, so it must not contain the frame that was
+             * only there to evaluate the operand -- resuming through that
+             * would re-enter perform_cont and perform all over again
+             */
+            this->stack_ = frame->parent();
+            this->cont_ = frame->cont();
+
+            DVsmPromptContFrame * delimiter
+                = find_prompt_frame(prompt_stack_, perform_expr->name());
+
+            if (!delimiter) {
+                const std::string descr = tostr("no enclosing prompt for perform",
+                                                xtag("prompt_name", name));
+
+                this->value_ = VsmResult(DRuntimeError::make(mm_.to_op(),
+                                                             "_do_perform_cont_op",
+                                                             descr.c_str()));
+                this->pc_ = VsmInstr::c_halt;
+                this->cont_ = VsmInstr::c_sentinel;
+                return;
+            }
+
+            DClosure * on_closure = delimiter->on_closure();
+
+            if (!on_closure) {
+                /* RC, 2026-12-25: a runtime error, matching the no-enclosing-
+                 * prompt case above.  The alternative -- skipping clause-less
+                 * prompts during the name search, so an outer handler catches
+                 * the operation -- would make find_prompt_frame name-AND-
+                 * clause sensitive and push the diagnostic further from its
+                 * cause
+                 */
+                const std::string descr = tostr("prompt has no `on` clause to"
+                                                " handle perform",
+                                                xtag("prompt_name", name));
+
+                this->value_ = VsmResult(DRuntimeError::make(mm_.to_op(),
+                                                             "_do_perform_cont_op",
+                                                             descr.c_str()));
+                this->pc_ = VsmInstr::c_halt;
+                this->cont_ = VsmInstr::c_sentinel;
+                return;
+            }
+
+            /* the resumption: the same [stack_, delimiter) span a capture
+             * takes, copied for the same reason -- it must survive being
+             * resumed more than once
+             */
+            obj<AGCObject> stop_at = obj<AGCObject,DVsmPromptContFrame>(delimiter);
+
+            const std::int64_t n_frame = count_frames_to(stack_, stop_at);
+
+            assert(n_frame >= 0);
+
+            auto templ = copy_frame_chain(mm_.to_op(),
+                                          stack_,
+                                          stop_at,
+                                          obj<AGCObject>() /*new_parent*/,
+                                          nullptr /*new_parent_prompt_stack*/,
+                                          static_cast<std::uint32_t>(n_frame));
+
+            auto k = DDelimitedContinuation::make(mm_.to_op(),
+                                                  perform_expr->name(),
+                                                  templ.head_,
+                                                  templ.prompt_stack_,
+                                                  this->cont_ /*resume_pc*/,
+                                                  VsmInstr::c_sentinel /*resume_cont*/,
+                                                  static_cast<std::uint32_t>(n_frame));
+
+            /* ABANDON the delimited context.  This is the whole difference from
+             * capture: control does NOT return to the performer.  The frames
+             * between here and the delimiter, and the delimiter itself, are
+             * simply dropped -- Cheney-on-the-MTA collects them (../spec.md)
+             */
+            obj<AGCObject> value = *value_.value();
+
+            this->stack_ = delimiter->parent_stack();
+            this->prompt_stack_ = delimiter->parent_prompt_stack();
+
+            /* apply the handler to (v, k).  Its result becomes the value of the
+             * PROMPT expression, so the call returns to the delimiter's saved
+             * continuation.  The `on return` clause does NOT run: the body did
+             * not complete normally
+             */
+            DArray * args = DArray::_empty(mm_.to_op(), 2);
+
+            assert(args);
+
+            args->push_back(mm_.to_op(), value);
+            args->push_back(mm_.to_op(), obj<AGCObject,DDelimitedContinuation>(k));
+
+            this->fn_ = obj<AGCObject,DClosure>(on_closure);
+            this->args_ = obj<AGCObject,DArray>(args);
+            this->pc_ = VsmInstr::c_apply;
+            this->cont_ = delimiter->cont();
+
+            // vsm:
+            //   pc:           apply
+            //   fn:           the prompt's `on` closure
+            //   args:         [v, k]
+            //   stack:        S0, the stack the PROMPT was pushed over
+            //   prompt_stack: PS0, likewise
+            //   cont:         the prompt's saved continuation
         }
 
         void

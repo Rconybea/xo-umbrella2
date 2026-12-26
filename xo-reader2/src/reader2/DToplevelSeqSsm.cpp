@@ -12,6 +12,7 @@
 #include "ParenSsm.hpp"
 #include "PromptSsm.hpp"
 #include "CaptureSsm.hpp"
+#include "PerformSsm.hpp"
 #include "ProgressSsm.hpp"
 #include "QuoteSsm.hpp"
 #include "VarRef.hpp"
@@ -146,6 +147,10 @@ namespace xo {
 
             case tokentype::tk_capture:
                 this->on_capture_token(tk, p_psm);
+                return;
+
+            case tokentype::tk_perform:
+                this->on_perform_token(tk, p_psm);
                 return;
 
             case tokentype::tk_if:
@@ -339,6 +344,30 @@ namespace xo {
             switch (seqtype_) {
             case exprseqtype::toplevel_interactive:
                 DCaptureSsm::start(p_psm);
+                return;
+            case exprseqtype::toplevel_batch:
+                break;
+            case exprseqtype::N:
+                assert(false); // unreachable
+                break;
+            }
+
+            Super::on_token(tk, p_psm);
+        }
+
+        void
+        DToplevelSeqSsm::on_perform_token(const Token & tk,
+                                        ParserStateMachine * p_psm)
+        {
+            /* same reasoning as on_prompt_token: a perform is an expression, so
+             * the interactive toplevel admits it and batch does not.  A perform
+             * with no enclosing prompt -- or one whose prompt has no `on`
+             * clause -- parses fine here and fails at evaluation, for the
+             * same reason
+             */
+            switch (seqtype_) {
+            case exprseqtype::toplevel_interactive:
+                DPerformSsm::start(p_psm);
                 return;
             case exprseqtype::toplevel_batch:
                 break;

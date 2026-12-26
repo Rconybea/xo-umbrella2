@@ -48,6 +48,10 @@ namespace xo {
             prompt,
             /** capture the delimited continuation ending at a named prompt **/
             capture,
+            /** send a value to a named prompt's handler, abandoning the
+             *  delimited context on the way
+             **/
+            perform,
 
             /** sequence **/
             sequence,
@@ -80,6 +84,7 @@ namespace xo {
             case exprtype::ifexpr: return "if_expr";
             case exprtype::prompt: return "prompt";
             case exprtype::capture: return "capture";
+            case exprtype::perform: return "perform";
             case exprtype::sequence: return "sequence";
 #ifdef NOT_YET
             case exprtype::convert: return "convert";

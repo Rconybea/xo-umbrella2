@@ -33,6 +33,9 @@ namespace xo {
             /** handle capture-expression. See @ref DCaptureSsm **/
             captureexpr,
 
+            /** handle perform-expression. See @ref DPerformSsm **/
+            performexpr,
+
             /** handle ifelse-expression. See @ref DIfElseSsm **/
             ifelseexpr,
 

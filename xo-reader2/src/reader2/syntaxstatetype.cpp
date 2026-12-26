@@ -23,6 +23,8 @@ namespace xo {
                 return "promptexpr";
             case syntaxstatetype::captureexpr:
                 return "captureexpr";
+            case syntaxstatetype::performexpr:
+                return "performexpr";
             case syntaxstatetype::ifelseexpr:
                 return "ifelseexpr";
             case syntaxstatetype::sequence:

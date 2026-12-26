@@ -21,6 +21,7 @@
 #include "LambdaSsm.hpp"
 #include "PromptSsm.hpp"
 #include "CaptureSsm.hpp"
+#include "PerformSsm.hpp"
 #include "ParenSsm.hpp"
 #include "ProgressSsm.hpp"
 #include "QuoteSsm.hpp"
@@ -82,6 +83,9 @@ namespace xo {
             FacetRegistry::register_impl<ASyntaxStateMachine, DCaptureSsm>();
             FacetRegistry::register_impl<APrintable, DCaptureSsm>();
 
+            FacetRegistry::register_impl<ASyntaxStateMachine, DPerformSsm>();
+            FacetRegistry::register_impl<APrintable, DPerformSsm>();
+
             FacetRegistry::register_impl<ASyntaxStateMachine, DApplySsm>();
             FacetRegistry::register_impl<APrintable, DApplySsm>();
 
@@ -140,6 +144,7 @@ namespace xo {
             log && log(xtag("DIfElseSsm.tseq", typeseq::id<DIfElseSsm>()));
             log && log(xtag("DPromptSsm.tseq", typeseq::id<DPromptSsm>()));
             log && log(xtag("DCaptureSsm.tseq", typeseq::id<DCaptureSsm>()));
+            log && log(xtag("DPerformSsm.tseq", typeseq::id<DPerformSsm>()));
             log && log(xtag("DExpectFormalArglistSsm.tseq", typeseq::id<DExpectFormalArglistSsm>()));
             log && log(xtag("DExpectFormalArgSsm.tseq", typeseq::id<DExpectFormalArgSsm>()));
             log && log(xtag("DExpectSymbolSsm.tseq", typeseq::id<DExpectSymbolSsm>()));
